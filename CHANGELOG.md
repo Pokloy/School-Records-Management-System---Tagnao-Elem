@@ -1,0 +1,56 @@
+# Changelog
+
+## Unreleased
+
+- Made notification rows navigate to their internal destination and support keyboard activation.
+- Removed the unused notification actions column so the table header and body align.
+- Highlighted the active sidebar page and its parent section, including nested form and submission routes.
+- In the teacher app, made direct-submission rows open their attached file and removed the separate File column.
+- Made teacher notification rows perform the existing mark-read and navigation behavior, and aligned the table to four columns.
+- Highlighted the active route in the teacher app sidebar.
+- Updated teacher dashboard Quick Actions to link Upload Document to Direct Submissions and Document Requests to its page.
+- Fixed long activity descriptions overflowing into the Category column in teacher Activity Logs.
+- Added a teacher-authenticated, date-filtered dashboard calendar endpoint so calendar events are no longer limited to the first submission-request page.
+- Set direct-submission table columns to equal widths for a more balanced layout.
+- Added horizontal padding to direct-submission table cells for clearer spacing.
+- Restored clickable dashboard Quick Actions in both apps; made dashboard metric cards display-only.
+- Added shared 1rem horizontal padding for table headers and cells in both apps without forcing column widths.
+- Clicking an unread admin notification now marks it read and refreshes the navigation badge.
+- Preserved read notifications in the All view while updating their status in both apps.
+- Direct teacher uploads and resubmissions now create confirmation notifications, and review notifications link back to Direct Submissions; the teacher list and unread badge refresh after upload.
+- Added a one-time migration to create missing receipt notifications for existing direct submissions without altering existing notification records.
+- Added a teacher-only Activity Logs page and self-scoped API; direct uploads, template downloads, and notification-read actions are now recorded, with historical direct uploads backfilled into the teacher's audit history.
+- Fixed Activity Logs requests with an empty search value by accepting Laravel's converted null query value.
+- Fixed teacher account creation and editing to translate the form's “N/A” suffix to the server's accepted “none” value, and surface validation errors in a toast.
+- Improved the teacher activation-code copy fallback to work within the modal focus trap and select the full code when Clipboard API access is blocked.
+- Removed the Processing filter and status styling from the admin document-request table.
+- Removed the Processing filter and status styling from the teacher document-request list and detail dialog.
+- Removed the teacher document-request Actions column; rows now open request details, with cancellation retained beside the status badge.
+- Moved the teacher's Cancel Request action from the table into the request-details card, retaining the confirmation and cancellation behavior.
+- Applied the request-card cancel action and clickable-row layout to the admin document-request table; the Actions column is removed.
+- Applied the clickable-row layout and request-card cancellation action to the admin Submission Requests page; the Actions column is removed.
+- Made teacher Submission Request rows open their details dialog on click or keyboard activation and removed the separate Actions column.
+- Made admin Submission Approval rows open the review dialog on click or keyboard activation and removed the separate Action column.
+- Restored the Eye icon import used by document-view controls inside the admin Submission Approval review dialog.
+- Hid Request Revision for Submitted records in the admin Submission Approval dialog; it remains available for Under Review and Resubmitted records.
+- Added a shared blocking full-screen loading dialog for server-changing actions across the admin and teacher apps, including account, document, profile, notification, and status updates.
+- Routed teacher fulfilled-document downloads through an authenticated endpoint and added download progress/error feedback.
+- Fixed admin fulfilled-document downloads to send the authenticated API token and download the returned file.
+- Completed admin Teacher and Staff account form validation: every creation field is required, “N/A” is available where information may not apply, format checks run on change and submit, and text inputs enforce the server's maximum lengths.
+- Made Middle Name optional when creating Teacher and Staff accounts.
+- Kept new “N/A” values visible and editable in Teacher and Staff account edit forms, including dependent address selectors.
+- Added Laravel's public storage link to Composer setup and new-project scripts so saved profile pictures can be served by both apps; existing installations need to run `php artisan storage:link` once.
+- Prevented dialogs in both apps from closing on outside clicks or Escape; explicit close buttons and dialog actions still work.
+- Added manual refresh controls to the admin/staff and teacher data tables, with a loading indicator; staff and teacher account tables also refresh automatically after account creation.
+- Added a Staff-only Activity Logs page with search, category/status filters, pagination, refresh, and an API that returns only records attributed to the signed-in Staff account.
+- Aligned table search/filter controls, action buttons, and Refresh buttons across the admin/staff and teacher apps with consistent sizing, vertical alignment, right-grouping, and responsive wrapping.
+- Fixed the Staff profile page render error by importing its shared name validator and removing an unused local validator.
+- Fixed Staff submission review actions failing on the Admin foreign-key constraint by storing Staff reviewers separately from Admin reviewers.
+- Fixed Staff Create Request actions failing on the Admin-only creator foreign key. Submission requests now store their creator as either Admin or Staff, Staff drafts are visible only to their creator and open in the Draft filter after saving, and audit/notification text reflects the Staff sender.
+- Fixed inconsistent Admin/Staff notification delivery by notifying both roles about incoming teacher document requests and submissions, including submissions for Staff-created requests. The notification list now refreshes periodically while open.
+- Fixed Submission Approval downloads using the original uploaded filename instead of a generated blob URL name.
+- Added download progress feedback and a confirmation toast for Submission Approval file downloads.
+- Added a blocking full-screen loader during Submission Approval downloads to prevent page interaction while the file is being fetched.
+- Changed supported-browser downloads to use a Save As flow and keep the blocking loader open until the selected file is fully written. Unsupported browsers clearly fall back to their normal download flow.
+- Updated the global blocking loader to show sign-in-specific messaging during Admin, Staff, and Teacher login attempts.
+- Fixed copying Staff activation codes by adding the same clipboard fallback and success/error feedback used by Teacher account creation.

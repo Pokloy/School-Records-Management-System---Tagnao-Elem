@@ -1,0 +1,26 @@
+Need Fix: 
+
+optional - apply system logs on server side.
+1. Profile picture not working like after adding picture and save it. It did not display the picture.- done
+
+2. Cards that do CRUD when clicking outside the card it will close the entire card. Instead of clicking outside the card. close lets just use the buttons that closes the cards such as close button on the top the x one. The screenshot is one of the examples - done
+
+
+3. Tables need refresh buttons or auto-refresh once new record added. - done
+- Correct alignment of the search box, other buttons and refresh button on the tables. Some are not in correct position. The alignment i want on those are like the one in the screen shot. - done
+
+4. staff role to fix
+- need activity logs page. - done
+- profile page not working. - done
+- "Mark as under review" button on the "Submission Approval" page is not working there is something like constrain error. - done
+- In "Create Request" page the button such as "Send Request" and "Save Draft" dont work. - done
+- In "Submission approval" page in the card "Review Submission". The "Mark as under-review" button dont work there is something like constrain error. - done
+
+5. File name changes each download.- done
+
+
+6. There are times where notification dont work on admin side and staff side. Can you please check tell me what is wrong. Before fixing it. - done
+
+7. Change the loading and locking message of logging in. - done
+
+8. Staff account creation - when clicking the copy button of "one-time activation code" its not working. Unlike teacher account creation which is the copy button is working. - done
