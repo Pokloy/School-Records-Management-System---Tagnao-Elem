@@ -13,7 +13,7 @@ class AuditLogController extends Controller
      * Return a paginated list of audit log entries.
      *
      * Query parameters:
-     *   role      string   'Admin' | 'Teacher' | 'All' (default 'All')
+     *   role      string   'Admin' | 'Staff' | 'Teacher' | 'All' (default 'All')
      *   search    string   Searches actor_name (username / full name)
      *   category  string   Filter by category label
      *   status    string   'success' | 'failed' | 'All'
@@ -30,8 +30,10 @@ class AuditLogController extends Controller
         $query = AuditLog::query()->orderByDesc('created_at');
 
         // ── Role / actor tab filter ───────────────────────────────────────────
-        if ($role !== 'All' && in_array($role, [AuditLog::ROLE_ADMIN, AuditLog::ROLE_TEACHER], true)) {
-            $query->where('actor_role', $role);
+        if ($role !== 'All' && in_array($role, [AuditLog::ROLE_ADMIN, AuditLog::ROLE_STAFF, AuditLog::ROLE_TEACHER], true)) {
+            $query->whereIn('actor_role', $role === AuditLog::ROLE_STAFF
+                ? [AuditLog::ROLE_STAFF, 'staff']
+                : [$role]);
         }
 
         // ── Category filter ───────────────────────────────────────────────────
@@ -71,7 +73,7 @@ class AuditLogController extends Controller
 
         return response()->json([
             'categories' => $categories,
-            'roles'      => [AuditLog::ROLE_ADMIN, AuditLog::ROLE_TEACHER],
+            'roles'      => [AuditLog::ROLE_ADMIN, AuditLog::ROLE_STAFF, AuditLog::ROLE_TEACHER],
             'statuses'   => [AuditLog::STATUS_SUCCESS, AuditLog::STATUS_FAILED],
         ]);
     }
@@ -81,7 +83,7 @@ class AuditLogController extends Controller
         return [
             'id'            => $log->id,
             'actor_name'    => $log->actor_name,
-            'actor_role'    => $log->actor_role,
+            'actor_role'    => $log->actor_role === 'staff' ? AuditLog::ROLE_STAFF : $log->actor_role,
             'action'        => $log->action,
             'category'      => $log->category,
             'description'   => $log->description,

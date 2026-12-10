@@ -116,7 +116,7 @@ class StaffAuthController extends Controller
 
         AuditLogService::log(
             actor: $staff,
-            role: 'staff',
+            role: AuditLog::ROLE_STAFF,
             action: 'staff.activated',
             category: AuditLog::CAT_AUTH,
             description: 'Staff account "' . $staff->username . '" activated successfully.',
@@ -151,7 +151,7 @@ class StaffAuthController extends Controller
         if (! $staff || ! $staff->password || ! Hash::check($request->password, $staff->password)) {
             AuditLogService::log(
                 actor: null,
-                role: 'staff',
+                role: AuditLog::ROLE_STAFF,
                 action: 'staff.login.failed',
                 category: AuditLog::CAT_AUTH,
                 description: 'Failed login attempt for staff username "' . $request->username . '".',
@@ -177,7 +177,7 @@ class StaffAuthController extends Controller
 
         AuditLogService::log(
             actor: $staff,
-            role: 'staff',
+            role: AuditLog::ROLE_STAFF,
             action: 'staff.login',
             category: AuditLog::CAT_AUTH,
             description: 'Staff "' . $staff->username . '" logged in successfully.',
@@ -203,7 +203,7 @@ class StaffAuthController extends Controller
 
         AuditLogService::log(
             actor: $staff,
-            role: 'staff',
+            role: AuditLog::ROLE_STAFF,
             action: 'staff.logout',
             category: AuditLog::CAT_AUTH,
             description: 'Staff "' . $staff->username . '" logged out.',

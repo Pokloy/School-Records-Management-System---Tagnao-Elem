@@ -188,6 +188,35 @@ class TeacherController extends Controller
         ]);
     }
 
+    public function regenerateRecoveryCodes(
+        Request $request,
+        Teacher $teacher,
+        ActivationCodeService $activationCodes
+    ): JsonResponse {
+        if ($teacher->status !== 'active') {
+            return response()->json([
+                'message' => 'Recovery codes can only be regenerated for active accounts.',
+            ], 422);
+        }
+
+        $recoveryCodes = $activationCodes->regenerateTeacherRecoveryCodes($teacher->id);
+
+        AuditLogService::log(
+            actor: $request->user('admin'),
+            role: AuditLog::ROLE_ADMIN,
+            action: AuditLog::ACT_TEACHER_RECOVERY_CODES_REGENERATED,
+            category: AuditLog::CAT_USER_MGMT,
+            description: 'Admin regenerated recovery codes for teacher "' . trim($teacher->first_name . ' ' . $teacher->last_name) . '" (' . $teacher->teacher_id . ').',
+            subject: $teacher,
+            subjectLabel: $teacher->teacher_id,
+        );
+
+        return response()->json([
+            'message' => 'Recovery codes regenerated successfully.',
+            'recovery_codes' => $recoveryCodes,
+        ]);
+    }
+
     public function update(Request $request, Teacher $teacher): JsonResponse
     {
         $validator = Validator::make($request->all(), [

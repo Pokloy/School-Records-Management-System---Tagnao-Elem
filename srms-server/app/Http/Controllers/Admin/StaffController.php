@@ -204,6 +204,35 @@ class StaffController extends Controller
         ]);
     }
 
+    public function regenerateRecoveryCodes(
+        Request $request,
+        Staff $staff,
+        ActivationCodeService $activationCodes
+    ): JsonResponse {
+        if ($staff->status !== 'active') {
+            return response()->json([
+                'message' => 'Recovery codes can only be regenerated for active accounts.',
+            ], 422);
+        }
+
+        $recoveryCodes = $activationCodes->regenerateStaffRecoveryCodes($staff->id);
+
+        AuditLogService::log(
+            actor: $request->user('admin'),
+            role: AuditLog::ROLE_ADMIN,
+            action: AuditLog::ACT_STAFF_RECOVERY_CODES_REGENERATED,
+            category: AuditLog::CAT_USER_MGMT,
+            description: 'Admin regenerated recovery codes for staff "' . trim($staff->first_name . ' ' . $staff->last_name) . '" (' . $staff->staff_id . ').',
+            subject: $staff,
+            subjectLabel: $staff->staff_id,
+        );
+
+        return response()->json([
+            'message' => 'Recovery codes regenerated successfully.',
+            'recovery_codes' => $recoveryCodes,
+        ]);
+    }
+
     public function update(Request $request, Staff $staff): JsonResponse
     {
         $validator = Validator::make($request->all(), [

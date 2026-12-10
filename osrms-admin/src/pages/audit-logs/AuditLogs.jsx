@@ -34,6 +34,13 @@ import {
     InputGroupInput,
 } from "@/components/ui/input-group";
 import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import {
     Search,
     Loader,
     DatabaseX,
@@ -77,6 +84,13 @@ function RoleBadge({ role }) {
             </span>
         );
     }
+    if (role === "Staff") {
+        return (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                Staff
+            </span>
+        );
+    }
     return <span className="text-muted-foreground text-xs">—</span>;
 }
 
@@ -89,11 +103,21 @@ function StatusBadge({ status }) {
             </span>
         );
     }
+
     return (
         <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
             <ShieldAlert className="h-3 w-3" />
             Failed
         </span>
+    );
+}
+
+function DetailItem({ label, children }) {
+    return (
+        <div className="rounded-md border bg-muted/20 p-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+            <div className="mt-1 text-sm break-words">{children}</div>
+        </div>
     );
 }
 
@@ -105,6 +129,7 @@ const AuditLogs = () => {
     const [category, setCategory] = useState("All");
     const [status, setStatus] = useState("All");
     const [page, setPage] = useState(1);
+    const [selectedLog, setSelectedLog] = useState(null);
 
     const debouncedSearch = useDebounce(search, 400);
 
@@ -147,6 +172,7 @@ const AuditLogs = () => {
                     <TabsList>
                         <TabsTrigger value="All">All Activities</TabsTrigger>
                         <TabsTrigger value="Admin">Admin</TabsTrigger>
+                        <TabsTrigger value="Staff">Staff</TabsTrigger>
                         <TabsTrigger value="Teacher">Teacher</TabsTrigger>
                     </TabsList>
                 </Tabs>
@@ -230,7 +256,20 @@ const AuditLogs = () => {
                             </TableRow>
                         ) : logs.length > 0 ? (
                             logs.map((log) => (
-                                <TableRow key={log.id}>
+                                <TableRow
+                                    key={log.id}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`View audit log ${log.id}`}
+                                    onClick={() => setSelectedLog(log)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter" || event.key === " ") {
+                                            event.preventDefault();
+                                            setSelectedLog(log);
+                                        }
+                                    }}
+                                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
                                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                                         {formatDate(log.created_at)}
                                     </TableCell>
@@ -297,6 +336,30 @@ const AuditLogs = () => {
                     />
                 </div>
             </div>
+
+            <Dialog open={!!selectedLog} onOpenChange={(open) => !open && setSelectedLog(null)}>
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Audit Log Details</DialogTitle>
+                        <DialogDescription>Review the complete recorded activity.</DialogDescription>
+                    </DialogHeader>
+
+                    {selectedLog && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <DetailItem label="Date & Time">{formatDate(selectedLog.created_at)}</DetailItem>
+                            <DetailItem label="User">{selectedLog.actor_name ?? "Unknown"}</DetailItem>
+                            <DetailItem label="Role"><RoleBadge role={selectedLog.actor_role} /></DetailItem>
+                            <DetailItem label="Status"><StatusBadge status={selectedLog.status} /></DetailItem>
+                            <DetailItem label="Activity">{selectedLog.action || "—"}</DetailItem>
+                            <DetailItem label="Category">{selectedLog.category || "—"}</DetailItem>
+                            <DetailItem label="Reference">{selectedLog.subject_label || "—"}</DetailItem>
+                            <div className="sm:col-span-2">
+                                <DetailItem label="Description">{selectedLog.description || "—"}</DetailItem>
+                            </div>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

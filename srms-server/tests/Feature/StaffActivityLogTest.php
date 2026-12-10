@@ -16,7 +16,13 @@ class StaffActivityLogTest extends TestCase
         $staff = $this->createStaff('staff-one');
         $otherStaff = $this->createStaff('staff-two');
 
-        $this->createActivity($staff, 'My profile was updated.', AuditLog::CAT_USER_MGMT, AuditLog::STATUS_SUCCESS);
+        $this->createActivity(
+            $staff,
+            'My profile was updated.',
+            AuditLog::CAT_USER_MGMT,
+            AuditLog::STATUS_SUCCESS,
+            ['field' => 'profile_picture']
+        );
         $this->createActivity($staff, 'My sign-in failed.', AuditLog::CAT_AUTH, AuditLog::STATUS_FAILED);
         $this->createActivity($otherStaff, 'Another staff profile was updated.');
 
@@ -36,6 +42,7 @@ class StaffActivityLogTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2, 'data')
             ->assertJsonFragment(['description' => 'My sign-in failed.'])
+            ->assertJsonFragment(['metadata' => ['field' => 'profile_picture']])
             ->assertJsonMissing(['description' => 'Another staff profile was updated.'])
             ->assertJsonMissing(['description' => 'A teacher profile was updated.']);
 
@@ -66,7 +73,8 @@ class StaffActivityLogTest extends TestCase
         Staff $staff,
         string $description,
         string $category = AuditLog::CAT_USER_MGMT,
-        string $status = AuditLog::STATUS_SUCCESS
+        string $status = AuditLog::STATUS_SUCCESS,
+        ?array $metadata = null
     ): AuditLog {
         return AuditLog::create([
             'actor_type' => Staff::class,
@@ -77,6 +85,7 @@ class StaffActivityLogTest extends TestCase
             'category' => $category,
             'description' => $description,
             'status' => $status,
+            'metadata' => $metadata,
         ]);
     }
 }

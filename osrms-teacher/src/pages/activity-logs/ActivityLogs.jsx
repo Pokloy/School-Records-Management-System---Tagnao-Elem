@@ -15,6 +15,13 @@ import {
 } from "@/components/ui/pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 import TableRefreshButton from "@/components/common/TableRefreshButton";
 import { DatabaseX, Loader, Search, SearchAlert, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GetTeacherActivityLogs } from "@/services/activityLogService";
@@ -51,12 +58,22 @@ function ActivityStatus({ status }) {
     );
 }
 
+function DetailItem({ label, children }) {
+    return (
+        <div className="rounded-md border bg-muted/20 p-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+            <div className="mt-1 text-sm break-words">{children}</div>
+        </div>
+    );
+}
+
 export default function ActivityLogs() {
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
     const [status, setStatus] = useState("All");
     const [page, setPage] = useState(1);
     const [debouncedSearch, setDebouncedSearch] = useState(search);
+    const [selectedLog, setSelectedLog] = useState(null);
 
     useEffect(() => {
         const timeout = setTimeout(() => setDebouncedSearch(search), 400);
@@ -158,7 +175,20 @@ export default function ActivityLogs() {
                                     </TableCell>
                                 </TableRow>
                             ) : logs.length > 0 ? logs.map((log) => (
-                                <TableRow key={log.id}>
+                                <TableRow
+                                    key={log.id}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`View activity log ${log.id}`}
+                                    onClick={() => setSelectedLog(log)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter" || event.key === " ") {
+                                            event.preventDefault();
+                                            setSelectedLog(log);
+                                        }
+                                    }}
+                                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
                                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                                         {formatDate(log.created_at)}
                                     </TableCell>
@@ -225,6 +255,28 @@ export default function ActivityLogs() {
                     </Pagination>
                 </div>
             </div>
+
+            <Dialog open={!!selectedLog} onOpenChange={(open) => !open && setSelectedLog(null)}>
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Activity Log Details</DialogTitle>
+                        <DialogDescription>Review the complete recorded activity.</DialogDescription>
+                    </DialogHeader>
+
+                    {selectedLog && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <DetailItem label="Date & Time">{formatDate(selectedLog.created_at)}</DetailItem>
+                            <DetailItem label="Status"><ActivityStatus status={selectedLog.status} /></DetailItem>
+                            <DetailItem label="Activity">{selectedLog.action || "—"}</DetailItem>
+                            <DetailItem label="Category">{selectedLog.category || "—"}</DetailItem>
+                            <DetailItem label="Reference">{selectedLog.subject_label || "—"}</DetailItem>
+                            <div className="sm:col-span-2">
+                                <DetailItem label="Description">{selectedLog.description || "—"}</DetailItem>
+                            </div>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

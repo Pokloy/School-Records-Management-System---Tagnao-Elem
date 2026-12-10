@@ -56,3 +56,6 @@
 - Fixed copying Staff activation codes by adding the same clipboard fallback and success/error feedback used by Teacher account creation.
 - Routed Direct Submissions downloads through the authenticated teacher API, restricted downloads to the owning teacher and Approved submissions, and styled non-approved rows as gray and non-interactive.
 - Fixed stale Submission Approval details by fetching the selected submission fresh and showing a loading state instead of cached status while updating.
+- Added Staff to the Admin Audit Logs role tabs and normalized legacy lowercase Staff role records so Staff activities display with a Staff badge and can be filtered independently.
+- Added working Teacher and Staff recovery-code regeneration with dedicated secure code storage, ten new codes per request, invalidation of previous codes, active-account checks, and audit logging.
+- Made Admin Audit Logs, Staff Activity Logs, and Teacher Activity Logs rows clickable and added read-only detail dialogs with complete descriptions, actions, references, status, timestamps, and actor details.

@@ -407,3 +407,15 @@ These are black-box tests: perform them through the application UI and judge onl
 **LF-02 — Show the latest status in Submission Approval details**
 - As an administrator or authorized staff user, request a revision for a submission that is Under Review. As its teacher, resubmit the revised file. Return to Submission Approval, refresh the table, and open that submission row.
 - **Expected:** The row and details dialog both show Resubmitted after the latest details load. The dialog does not leave an outdated Under Review status visible while it fetches the latest record.
+
+**LF-03 — Filter Staff records in Admin Audit Logs**
+- Sign in as Admin, open Audit Logs, and select the Staff tab. Perform or locate Staff login, activation, profile, request, or submission actions.
+- **Expected:** Staff appears as a role tab and badge. Selecting Staff shows only Staff activity, including older records stored with a lowercase Staff role. Admin and Teacher tabs continue to show their own records.
+
+**LF-04 — Open activity-log details from every row**
+- Open Admin Audit Logs, Staff Activity Logs, and Teacher Activity Logs. Select a row with a mouse, then select another row using Enter or Space.
+- **Expected:** Every row opens a details dialog with the complete description and all available fields. The dialog shows the full activity code, category, reference, status, timestamp, and actor information for Admin Audit Logs. Metadata is not displayed. Closing the dialog returns to the table without changing filters or page.
+
+**LF-05 — Regenerate Teacher and Staff recovery codes**
+- As Admin, open the Teacher Accounts and Staff Accounts pages. For an active account, select Regenerate recovery codes, confirm, then copy or download the displayed codes. Repeat for the other account type. Attempt the action for an inactive account.
+- **Expected:** Ten unique recovery codes are displayed for each active account and can be copied or downloaded. Previous codes are invalidated. The dialog closes after confirmation and opens the new-code dialog. Inactive accounts cannot regenerate codes and receive a clear validation message.

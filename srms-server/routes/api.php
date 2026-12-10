@@ -67,6 +67,7 @@ Route::prefix('admin/teachers')->middleware('auth:admin')->group(function () {
     Route::put('/{teacher}', [TeacherController::class, 'update']);
     Route::delete('/{teacher}', [TeacherController::class, 'destroy']);
     Route::patch('/{teacher}/toggle-status', [TeacherController::class, 'toggleStatus']);
+    Route::post('/{teacher}/recovery-codes/regenerate', [TeacherController::class, 'regenerateRecoveryCodes']);
     Route::post('/{id}/restore', [TeacherController::class, 'restore']);
 });
 
@@ -237,5 +238,6 @@ Route::prefix('admin/staffs')->middleware('auth:admin')->group(function () {
     Route::put('/{staff}', [\App\Http\Controllers\Admin\StaffController::class, 'update']);
     Route::delete('/{staff}', [\App\Http\Controllers\Admin\StaffController::class, 'destroy']);
     Route::patch('/{staff}/toggle-status', [\App\Http\Controllers\Admin\StaffController::class, 'toggleStatus']);
+    Route::post('/{staff}/recovery-codes/regenerate', [\App\Http\Controllers\Admin\StaffController::class, 'regenerateRecoveryCodes']);
     Route::post('/{id}/restore', [\App\Http\Controllers\Admin\StaffController::class, 'restore']);
 });

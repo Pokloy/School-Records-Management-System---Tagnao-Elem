@@ -49,6 +49,8 @@ class AuditLog extends Model
     public const ACT_STAFF_RESTORED       = 'staff.restored';
     public const ACT_STAFF_DEACTIVATED    = 'staff.deactivated';
     public const ACT_STAFF_REACTIVATED    = 'staff.reactivated';
+    public const ACT_TEACHER_RECOVERY_CODES_REGENERATED = 'teacher.recovery_codes_regenerated';
+    public const ACT_STAFF_RECOVERY_CODES_REGENERATED   = 'staff.recovery_codes_regenerated';
 
     // Profile self-service (teacher / staff)
     public const ACT_TEACHER_PROFILE_UPDATED = 'teacher.profile_updated';

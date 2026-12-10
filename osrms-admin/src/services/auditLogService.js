@@ -4,7 +4,7 @@ import api from "@/lib/axios";
  * Fetch a paginated list of audit log entries.
  *
  * @param {object} params
- * @param {string} [params.role]      'All' | 'Admin' | 'Teacher'
+ * @param {string} [params.role]      'All' | 'Admin' | 'Staff' | 'Teacher'
  * @param {string} [params.search]    Filter by actor name / username
  * @param {string} [params.category]  Filter by category
  * @param {string} [params.status]    'All' | 'success' | 'failed'

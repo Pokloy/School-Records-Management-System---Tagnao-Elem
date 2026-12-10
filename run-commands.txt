@@ -1,62 +1,208 @@
-make sure you use cmd.
+OSRMS - Setup and Run Commands
+================================
+
+Requirements:
+- PHP 8.3 or newer
+- Composer
+- Node.js and npm
+- MySQL or MariaDB
+
+The project requires PHP 8.3. Do not use the default "php" command if it
+reports PHP 8.2. Use the explicit PHP 8.3 executable shown below.
+
+The commands below use CMD syntax. Git Bash users should use the Git Bash
+versions shown in Section 7.
 
 
-control+shift+N for incognito
+1. Initial setup
+----------------
 
-admin: npm run dev  
+Run these commands once after cloning the project or deleting the database.
 
-teacher: npm run dev     
+Backend (CMD):
 
-server: "C:\php 8.3\php.exe" artisan serve --host=0.0.0.0 --port=8000
-
-Storage linking (to make profile picture work): 
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\srms-server"
+composer install
+if not exist .env copy .env.example .env
+"C:\php 8.3\php.exe" artisan key:generate
+"C:\php 8.3\php.exe" artisan migrate --seed
 "C:\php 8.3\php.exe" artisan storage:link
 
-migrate database command: 
+The migrate --seed command creates the database tables, the default admin
+account, and the initial form cards. It is not necessary to run migrate
+separately before migrate --seed.
+
+Default administrator:
+- Username: admin
+- Password: Admin123
+
+Change the default password after signing in.
+
+
+Admin frontend (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\osrms-admin"
+if not exist .env copy .env.example .env
+npm install
+
+
+Teacher frontend (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\osrms-teacher"
+if not exist .env copy .env.example .env
+npm install
+
+
+2. Configure the environment
+----------------------------
+
+Edit srms-server\.env and set the database connection:
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=osrms_db
+DB_USERNAME=root
+DB_PASSWORD=
+
+For LAN access, set APP_URL to the server laptop's reachable IP address:
+
+APP_URL=http://192.168.1.12:8000
+
+The frontend .env files should normally remain:
+
+VITE_API_URL=/api
+
+This lets Vite proxy API requests to Laravel through the frontend server.
+
+
+3. Run the system
+-----------------
+
+Open three separate CMD terminals.
+
+Terminal 1 - Laravel server (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\srms-server"
+"C:\php 8.3\php.exe" artisan serve --host=0.0.0.0 --port=8000
+
+
+Terminal 2 - Admin frontend (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\osrms-admin"
+npm run dev
+
+
+Terminal 3 - Teacher frontend (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\osrms-teacher"
+npm run dev
+
+
+4. Commands after changing Laravel .env
+---------------------------------------
+
+Run this in the srms-server directory after changing Laravel .env:
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\srms-server"
+"C:\php 8.3\php.exe" artisan config:clear
+
+Restart the Laravel server after clearing the cache.
+
+Run route:clear only after changing routes or if Laravel reports a stale route
+cache:
+
+"C:\php 8.3\php.exe" artisan route:clear
+
+Do not run storage:link repeatedly. It is only needed when the
+public\storage link is missing or broken. If it already exists, Laravel
+will report that the link already exists.
+
+
+5. Database commands
+--------------------
+
+Apply new migrations (CMD):
+
+cd /d "C:\Users\tetsu\Desktop\Darlene Thesis - Repo\School-Records-Management-System---Tagnao-Elem\srms-server"
 "C:\php 8.3\php.exe" artisan migrate
 
+Create the default admin and initial form cards on an existing database:
 
-alier-laptop ipconfig: 
-%windir%\System32\ipconfig.exe
+"C:\php 8.3\php.exe" artisan db:seed
 
-teacher-id: 01-0001
-teacher: matafuki123
-pass: pAssword$123
-recovery code: 9FOL-5IP8
+Reset all database data and recreate it from migrations and seeders:
 
+"C:\php 8.3\php.exe" artisan migrate:fresh --seed
 
-
-teacher-id: 23-0021
-teacher: darlenecar312
-pass: pAssword$123
-recovery code: HMGP-JHEL
+Warning: migrate:fresh deletes every table and all stored database records.
 
 
-staff-id: 32-0001
-teacher: salsalani31
-pass: St@ff123
-recovery code: OV1U-QFXR
+6. Useful checks
+----------------
+
+Check PHP version (CMD):
+
+"C:\php 8.3\php.exe" -v
+
+Find the server laptop's IP address (CMD):
+
+ipconfig
 
 
+7. Git Bash equivalents
+-----------------------
 
-test accounts. 
+Git Bash uses Unix-style paths and forward slashes. Use "php" from PATH so
+the commands work on any device. Before running them, configure PHP 8.3 as
+the default PHP version on that device.
 
-teacher-id: 32-0002
-teacher: godoflife123
-pass: P@ssword123
-recovery code: 0NFM-E53O 
+Initial backend setup:
 
-staff-id: 77-2263
-teacher: godofspace123 
-pass: P@ssword123
-recovery code: 12NK-X618
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/srms-server"
+composer install
+test -f .env || cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
 
-teacher-id: 77-2261
-teacher: godofdeath123 
-pass: P@ssword123
-recovery code: 
+Admin frontend:
 
-staff-id: 77-2264
-teacher: godoftime123
-pass: P@ssword123
-recovery code: 
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/osrms-admin"
+test -f .env || cp .env.example .env
+npm install
+
+Teacher frontend:
+
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/osrms-teacher"
+test -f .env || cp .env.example .env
+npm install
+
+Run Laravel:
+
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/srms-server"
+php artisan serve --host=0.0.0.0 --port=8000
+
+Run each frontend in a separate Git Bash terminal:
+
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/osrms-admin"
+npm run dev
+
+cd "/c/Users/tetsu/Desktop/Darlene Thesis - Repo/School-Records-Management-System---Tagnao-Elem/osrms-teacher"
+npm run dev
+
+After changing Laravel .env:
+
+php artisan config:clear
+php artisan route:clear
+
+Database commands:
+
+php artisan migrate
+php artisan db:seed
+php artisan migrate:fresh --seed
+
+Check PHP and IP:
+
+php -v
+ipconfig

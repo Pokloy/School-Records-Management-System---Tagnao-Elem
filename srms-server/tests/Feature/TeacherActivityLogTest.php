@@ -17,14 +17,15 @@ class TeacherActivityLogTest extends TestCase
         $teacher = $this->createTeacher('teacher-one');
         $otherTeacher = $this->createTeacher('teacher-two');
 
-        $this->createActivity($teacher, 'My profile was updated.');
+        $this->createActivity($teacher, 'My profile was updated.', ['field' => 'profile_picture']);
         $this->createActivity($otherTeacher, 'Another teacher submitted a document.');
 
         $this->actingAs($teacher, 'teacher')
             ->getJson('/api/teacher/activity-logs?search=&category=All&status=All&page=1&per_page=20')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.description', 'My profile was updated.');
+            ->assertJsonPath('data.0.description', 'My profile was updated.')
+            ->assertJsonPath('data.0.metadata.field', 'profile_picture');
     }
 
     public function test_activity_logs_require_teacher_authentication(): void
@@ -46,7 +47,7 @@ class TeacherActivityLogTest extends TestCase
         ]);
     }
 
-    private function createActivity(Teacher $teacher, string $description): AuditLog
+    private function createActivity(Teacher $teacher, string $description, ?array $metadata = null): AuditLog
     {
         return AuditLog::create([
             'actor_type' => Teacher::class,
@@ -57,6 +58,7 @@ class TeacherActivityLogTest extends TestCase
             'category' => AuditLog::CAT_USER_MGMT,
             'description' => $description,
             'status' => AuditLog::STATUS_SUCCESS,
+            'metadata' => $metadata,
         ]);
     }
 }

@@ -70,6 +70,7 @@ class ActivityLogController extends Controller
             'description' => $log->description,
             'subject_label' => $log->subject_label,
             'status' => $log->status,
+            'metadata' => $log->metadata,
             'created_at' => $log->created_at?->toIso8601String(),
         ]);
 
