@@ -59,3 +59,4 @@
 - Added Staff to the Admin Audit Logs role tabs and normalized legacy lowercase Staff role records so Staff activities display with a Staff badge and can be filtered independently.
 - Added working Teacher and Staff recovery-code regeneration with dedicated secure code storage, ten new codes per request, invalidation of previous codes, active-account checks, and audit logging.
 - Made Admin Audit Logs, Staff Activity Logs, and Teacher Activity Logs rows clickable and added read-only detail dialogs with complete descriptions, actions, references, status, timestamps, and actor details.
+- Reduced notification delivery latency for Admin, Staff, and Teacher by polling notification lists and unread counts every 5 seconds, including immediate refresh when the browser tab becomes active.

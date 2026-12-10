@@ -68,7 +68,10 @@ export function AppSidebar({ ...props }) {
     const { data: unreadData } = useQuery({
         queryKey: ["teacher-unread-count"],
         queryFn: GetTeacherNotificationUnreadCount,
-        refetchInterval: 30000,
+        staleTime: 0,
+        refetchInterval: 5000,
+        refetchIntervalInBackground: false,
+        refetchOnWindowFocus: true,
     });
     const unreadCount = unreadData?.unread_count ?? unreadData?.count ?? 0;
     const navItems = navMain.map((item) =>

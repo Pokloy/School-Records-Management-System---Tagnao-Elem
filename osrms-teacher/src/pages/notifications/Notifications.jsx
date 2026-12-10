@@ -47,6 +47,11 @@ const Notifications = () => {
     const { data, isLoading, isError, isFetching, refetch } = useQuery({
         queryKey: ["teacher-notifications", filter, page],
         queryFn: () => GetTeacherNotifications({ page, filter }),
+        staleTime: 0,
+        refetchInterval: 5_000,
+        refetchIntervalInBackground: false,
+        refetchOnMount: "always",
+        refetchOnWindowFocus: true,
     });
 
     const markReadMutation = useMutation({

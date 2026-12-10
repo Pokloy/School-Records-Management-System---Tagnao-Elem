@@ -419,3 +419,7 @@ These are black-box tests: perform them through the application UI and judge onl
 **LF-05 — Regenerate Teacher and Staff recovery codes**
 - As Admin, open the Teacher Accounts and Staff Accounts pages. For an active account, select Regenerate recovery codes, confirm, then copy or download the displayed codes. Repeat for the other account type. Attempt the action for an inactive account.
 - **Expected:** Ten unique recovery codes are displayed for each active account and can be copied or downloaded. Previous codes are invalidated. The dialog closes after confirmation and opens the new-code dialog. Inactive accounts cannot regenerate codes and receive a clear validation message.
+
+**LF-06 — Receive notifications without a long delay**
+- Keep Admin, Staff, and Teacher notifications pages open in separate browser sessions. From another role, perform an action that creates a notification, then wait without manually refreshing.
+- **Expected:** The notification appears within about 5 seconds and the unread badge updates within the same interval. Switching back to a hidden browser tab refreshes notifications immediately. Notification pages remain usable and do not update while the tab is hidden.

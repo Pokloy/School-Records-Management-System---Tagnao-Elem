@@ -117,8 +117,10 @@ export function AppSidebar({ ...props }) {
     const { data: unreadData } = useQuery({
         queryKey: ["admin-unread-count"],
         queryFn: GetAdminNotificationUnreadCount,
-        refetchInterval: 30000,
-        refetchIntervalInBackground: false, // stop polling when the browser tab is hidden
+        staleTime: 0,
+        refetchInterval: 5000,
+        refetchIntervalInBackground: false,
+        refetchOnWindowFocus: true,
     });
     const unreadCount = unreadData?.unread_count ?? unreadData?.count ?? 0;
 
