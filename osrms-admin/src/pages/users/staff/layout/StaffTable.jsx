@@ -141,7 +141,7 @@ const StaffAccount = () => {
                                     >
                                         <TableCell>{staff.staff_id}</TableCell>
                                         <TableCell>{staff.first_name}</TableCell>
-                                        <TableCell>{staff.middle_name}</TableCell>
+                                        <TableCell>{staff.middle_name === "N/A" ? "" : staff.middle_name}</TableCell>
                                         <TableCell>{staff.last_name}</TableCell>
                                         <TableCell>{staff.username}</TableCell>
                                         <TableCell>{staff.position}</TableCell>

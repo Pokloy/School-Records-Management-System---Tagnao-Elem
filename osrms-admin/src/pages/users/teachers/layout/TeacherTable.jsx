@@ -142,7 +142,7 @@ const TeacherAccount = () => {
                                     >
                                         <TableCell>{teacher.teacher_id}</TableCell>
                                         <TableCell>{teacher.first_name}</TableCell>
-                                        <TableCell>{teacher.middle_name}</TableCell>
+                                        <TableCell>{teacher.middle_name === "N/A" ? "" : teacher.middle_name}</TableCell>
                                         <TableCell>{teacher.last_name}</TableCell>
                                         <TableCell>{teacher.username}</TableCell>
                                         <TableCell>{teacher.position}</TableCell>

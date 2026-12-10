@@ -226,7 +226,7 @@ const AddAccountForm = ({ onCreated }) => {
         },
         onSubmit: async ({ value }) => {
             const payload = { ...value };
-            payload.middleName = payload.middleName.trim() || "N/A";
+            payload.middleName = payload.middleName.trim() || null;
             await createStaffMutation.mutateAsync(payload);
         },
     });

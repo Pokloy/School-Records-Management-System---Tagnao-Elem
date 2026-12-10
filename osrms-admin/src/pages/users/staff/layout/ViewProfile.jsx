@@ -29,10 +29,10 @@ const statusConfig = {
     pending:  { label: "Pending Activation", icon: Clock3,      className: "text-yellow-600" },
 };
 
-const InfoRow = ({ label, value }) => (
+const InfoRow = ({ label, value, fallback = "N/A" }) => (
     <div className="grid grid-cols-2 gap-2 py-1.5 text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-medium">{value || <span className="text-muted-foreground italic">—</span>}</span>
+        <span className="font-medium">{value || fallback}</span>
     </div>
 );
 
@@ -96,9 +96,11 @@ const ViewProfile = ({ staff, open: controlledOpen, onOpenChange, hideTrigger = 
                             <div className="rounded-md border px-3">
                                 <InfoRow label="First Name" value={profile.first_name} />
                                 <Separator />
-                                <InfoRow label="Middle Name" value={profile.middle_name} />
+                                <InfoRow label="Middle Name" value={profile.middle_name === "N/A" ? "" : profile.middle_name} fallback="" />
                                 <Separator />
                                 <InfoRow label="Last Name" value={profile.last_name} />
+                                <Separator />
+                                <InfoRow label="Suffix" value={profile.suffix} />
                                 <Separator />
                                 <InfoRow label="Sex" value={profile.sex} />
                                 <Separator />
