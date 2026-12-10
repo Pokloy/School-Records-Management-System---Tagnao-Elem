@@ -2,7 +2,11 @@ admin: npm run dev
 
 teacher: npm run dev     
 
-server: & "C:\php 8.3\php.exe" artisan serve --host=0.0.0.0 --port=8000
+server:
+- in alier laptop: 
+& "C:\php 8.3\php.exe" artisan serve --host=0.0.0.0 --port=8000
+- in darlene laptop:
+php artisan serve --host=0.0.0.0 --port=8000
 
 alier-laptop ipconfig: %windir%\System32\ipconfig.exe
 

@@ -97,11 +97,7 @@ const HIRING_ARRANGEMENT_OPTIONS = [
     "Contract of Service",
 ];
 const ITEM_STATUS_OPTIONS = ["Item", "Non-Item"];
-const OPTIONAL_ACCOUNT_FIELDS = [
-    "sex", "religion", "ethnicGroup", "region", "province", "cityMunicipality", "barangay",
-    "tin", "fundSource", "position", "natureOfAppointment", "hiringArrangement", "itemStatus",
-    "degreeFinished", "minor", "postGraduate", "prcSpecialization",
-];
+const SUFFIXES = ["N/A", "Jr.", "Sr.", "II", "III", "IV", "V"];
 
 const copyText = async (text) => {
     if (window.isSecureContext && navigator.clipboard?.writeText) {
@@ -207,6 +203,7 @@ const AddAccountForm = ({ onCreated }) => {
             firstName: "",
             middleName: "",
             lastName: "",
+            suffix: "",
             sex: "",
             religion: "",
             ethnicGroup: "",
@@ -229,9 +226,7 @@ const AddAccountForm = ({ onCreated }) => {
         },
         onSubmit: async ({ value }) => {
             const payload = { ...value };
-            OPTIONAL_ACCOUNT_FIELDS.forEach((field) => {
-                payload[field] = payload[field].trim() || "N/A";
-            });
+            payload.middleName = payload.middleName.trim() || "N/A";
             await createStaffMutation.mutateAsync(payload);
         },
     });
@@ -402,7 +397,7 @@ const AddAccountForm = ({ onCreated }) => {
                     <>
                         <DialogHeader>
                             <DialogTitle>Add Staff Account</DialogTitle>
-                            <DialogDescription>Complete required fields. Leave details that do not apply blank.</DialogDescription>
+                            <DialogDescription>Complete all required fields. Middle name may be blank; suffix can be N/A.</DialogDescription>
                         </DialogHeader>
                         <Separator />
                         <form
@@ -414,14 +409,15 @@ const AddAccountForm = ({ onCreated }) => {
                         >
                             <FieldGroup>
                                 <SectionTitle icon={UserPen} title="Personal Information" />
-                                <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
+                                <FieldGroup className="grid grid-cols-1 md:grid-cols-4">
                                     <TextField name="firstName" label="First Name" placeholder="Juan" required icon={UserPen} transform={capitalizeWords} validator={composeValidators(nameField("First Name", { required: true }), maxLength("First Name", 100))} />
                                     <TextField name="middleName" label="Middle Name" placeholder="Middle name (optional)" icon={UserPen} transform={capitalizeWords} validator={composeValidators(nameField("Middle Name"), maxLength("Middle Name", 100))} />
                                     <TextField name="lastName" label="Last Name" placeholder="Dela Cruz" required icon={UserPen} transform={capitalizeWords} validator={composeValidators(nameField("Last Name", { required: true }), maxLength("Last Name", 100))} />
+                                    <SelectField name="suffix" label="Suffix" placeholder="Select Suffix" options={SUFFIXES} required icon={UserPen} />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
-                                    <SelectField name="sex" label="Sex" placeholder="Select Sex (optional)" options={SEX_OPTIONS} icon={UserPen} />
-                                    <form.Field name="religion" validators={validateOnChangeAndSubmit(maxLength("Religion", 150))}>
+                                    <SelectField name="sex" label="Sex" placeholder="Select Sex" options={SEX_OPTIONS} required icon={UserPen} />
+                                    <form.Field name="religion" validators={validateOnChangeAndSubmit(composeValidators(required("Religion"), maxLength("Religion", 150)))}>
                                         {(field) => (
                                             <Field>
                                                 <FieldLabel>Religion</FieldLabel>
@@ -429,19 +425,19 @@ const AddAccountForm = ({ onCreated }) => {
                                                     value={field.state.value}
                                                     onChange={(val) => field.handleChange(capitalizeWords(val))}
                                                     onBlur={field.handleBlur}
-                                                    placeholder="Select or type religion (optional)"
+                                                    placeholder="Select or type religion"
                                                 />
                                                 {field.state.meta.errors?.length > 0 && <FieldDescription className="text-destructive">{field.state.meta.errors[0]}</FieldDescription>}
                                             </Field>
                                         )}
                                     </form.Field>
-                                    <TextField name="ethnicGroup" label="Ethnic Group" placeholder="Ethnic Group (optional)" icon={UserPen} transform={capitalizeWords} validator={maxLength("Ethnic Group", 150)} />
+                                    <TextField name="ethnicGroup" label="Ethnic Group" placeholder="Ethnic Group" required icon={UserPen} transform={capitalizeWords} validator={composeValidators(required("Ethnic Group"), maxLength("Ethnic Group", 150))} />
                                 </FieldGroup>
 
                                 <Separator />
                                 <SectionTitle icon={MapPin} title="Address" />
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-                                    <form.Field name="region">
+                                    <form.Field name="region" validators={validateOnChangeAndSubmit(required("Region"))}>
                                         {(field) => (
                                             <Field>
                                                 <FieldLabel>Region</FieldLabel>
@@ -449,7 +445,7 @@ const AddAccountForm = ({ onCreated }) => {
                                                     <div className={icon_class}><MapPin className="w-4.5 h-4.5" /></div>
                                                     <Select value={regionCode || undefined} onValueChange={handleRegionChange}>
                                                         <SelectTrigger className={input_class}>
-                                                            <SelectValue placeholder="Select Region (optional)" />
+                                                            <SelectValue placeholder="Select Region" />
                                                         </SelectTrigger>
                                                         <SelectContent position="popper">
                                                             <SelectGroup>
@@ -466,7 +462,7 @@ const AddAccountForm = ({ onCreated }) => {
                                             </Field>
                                         )}
                                     </form.Field>
-                                    <form.Field name="province">
+                                    <form.Field name="province" validators={validateOnChangeAndSubmit(required("Province / District"))}>
                                         {(field) => (
                                             <Field>
                                                 <FieldLabel>Province / District</FieldLabel>
@@ -493,7 +489,7 @@ const AddAccountForm = ({ onCreated }) => {
                                     </form.Field>
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-                                    <form.Field name="cityMunicipality">
+                                    <form.Field name="cityMunicipality" validators={validateOnChangeAndSubmit(required("City / Municipality"))}>
                                         {(field) => (
                                             <Field>
                                                 <FieldLabel>City / Municipality</FieldLabel>
@@ -518,7 +514,7 @@ const AddAccountForm = ({ onCreated }) => {
                                             </Field>
                                         )}
                                     </form.Field>
-                                    <form.Field name="barangay">
+                                    <form.Field name="barangay" validators={validateOnChangeAndSubmit(required("Barangay"))}>
                                         {(field) => (
                                             <Field>
                                                 <FieldLabel>Barangay</FieldLabel>
@@ -533,7 +529,7 @@ const AddAccountForm = ({ onCreated }) => {
                                                         disabled={!cityCode}
                                                     >
                                                         <SelectTrigger className={input_class}>
-                                                            <SelectValue placeholder={cityCode ? "Select Barangay (optional)" : "Select City first"} />
+                                                            <SelectValue placeholder={cityCode ? "Select Barangay" : "Select City first"} />
                                                         </SelectTrigger>
                                                         <SelectContent position="popper">
                                                             <SelectGroup>
@@ -556,28 +552,28 @@ const AddAccountForm = ({ onCreated }) => {
                                 <SectionTitle icon={BriefcaseBusiness} title="Employment Information" />
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
                                     <TextField name="staffId" label="Employee ID" placeholder="26-0001" required icon={IdCardLanyard} validator={composeValidators(required("Employee ID"), maxLength("Employee ID", 50))} />
-                                    <TextField name="tin" label="TIN" placeholder="123-456-789 (optional)" icon={IdCardLanyard} transform={formatTIN} validator={maxLength("TIN", 50)} />
-                                    <SelectField name="fundSource" label="Fund Source" placeholder="Select Fund Source (optional)" options={FUND_SOURCE_OPTIONS} />
+                                    <TextField name="tin" label="TIN" placeholder="123-456-789" required icon={IdCardLanyard} transform={formatTIN} validator={composeValidators(required("TIN"), maxLength("TIN", 50))} />
+                                    <SelectField name="fundSource" label="Fund Source" placeholder="Select Fund Source" options={FUND_SOURCE_OPTIONS} required />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
-                                    <TextField name="position" label="Position Designation" placeholder="Position Designation (optional)" icon={BriefcaseBusiness} validator={maxLength("Position Designation", 150)} />
-                                    <SelectField name="natureOfAppointment" label="Nature of Appointment" placeholder="Select Nature (optional)" options={NATURE_OF_APPOINTMENT_OPTIONS} />
-                                    <SelectField name="hiringArrangement" label="Hiring Arrangement" placeholder="Select Arrangement (optional)" options={HIRING_ARRANGEMENT_OPTIONS} />
+                                    <TextField name="position" label="Position Designation" placeholder="Position Designation" required icon={BriefcaseBusiness} validator={composeValidators(required("Position Designation"), maxLength("Position Designation", 150))} />
+                                    <SelectField name="natureOfAppointment" label="Nature of Appointment" placeholder="Select Nature" options={NATURE_OF_APPOINTMENT_OPTIONS} required />
+                                    <SelectField name="hiringArrangement" label="Hiring Arrangement" placeholder="Select Arrangement" options={HIRING_ARRANGEMENT_OPTIONS} required />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-                                    <SelectField name="itemStatus" label="Status (ITEM)" placeholder="Select Status (optional)" options={ITEM_STATUS_OPTIONS} />
+                                    <SelectField name="itemStatus" label="Status (ITEM)" placeholder="Select Status" options={ITEM_STATUS_OPTIONS} required />
                                     <TextField name="username" label="Username" placeholder="Juan.DelaCruz" required icon={UserStar} validator={composeValidators(required("Username"), maxLength("Username", 50))} />
                                 </FieldGroup>
 
                                 <Separator />
                                 <SectionTitle icon={GraduationCap} title="Educational Background" />
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-                                    <TextField name="degreeFinished" label="Degree Finished" placeholder="Degree Finished (optional)" icon={GraduationCap} transform={capitalizeWords} validator={maxLength("Degree Finished", 255)} />
-                                    <TextField name="minor" label="Minor" placeholder="Minor (optional)" icon={GraduationCap} transform={capitalizeWords} validator={maxLength("Minor", 255)} />
+                                    <TextField name="degreeFinished" label="Degree Finished" placeholder="Degree Finished" required icon={GraduationCap} transform={capitalizeWords} validator={composeValidators(required("Degree Finished"), maxLength("Degree Finished", 255))} />
+                                    <TextField name="minor" label="Minor" placeholder="Minor" required icon={GraduationCap} transform={capitalizeWords} validator={composeValidators(required("Minor"), maxLength("Minor", 255))} />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-                                    <TextField name="postGraduate" label="Post-Graduate" placeholder="Post-Graduate (optional)" icon={GraduationCap} transform={capitalizeWords} validator={maxLength("Post-Graduate", 255)} />
-                                    <TextField name="prcSpecialization" label="PRC Specialization" placeholder="PRC Specialization (optional)" icon={GraduationCap} transform={capitalizeWords} validator={maxLength("PRC Specialization", 255)} />
+                                    <TextField name="postGraduate" label="Post-Graduate" placeholder="Post-Graduate" required icon={GraduationCap} transform={capitalizeWords} validator={composeValidators(required("Post-Graduate"), maxLength("Post-Graduate", 255))} />
+                                    <TextField name="prcSpecialization" label="PRC Specialization" placeholder="PRC Specialization" required icon={GraduationCap} transform={capitalizeWords} validator={composeValidators(required("PRC Specialization"), maxLength("PRC Specialization", 255))} />
                                 </FieldGroup>
                             </FieldGroup>
 

@@ -30,7 +30,7 @@ class TeacherController extends Controller
     ];
 
     private const CLASS_ADVISORIES = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'N/A'];
-    private const SUFFIXES = ['none', 'Jr.', 'Sr.', 'II', 'III', 'IV', 'V'];
+    private const SUFFIXES = ['N/A', 'none', 'Jr.', 'Sr.', 'II', 'III', 'IV', 'V'];
     private const SEXES = ['Male', 'Female', 'N/A'];
 
     public function store(Request $request, ActivationCodeService $activationCodes): JsonResponse
@@ -107,7 +107,7 @@ class TeacherController extends Controller
             'first_name'            => $data['firstName'],
             'middle_name'           => $data['middleName'] ?? null,
             'last_name'             => $data['lastName'],
-            'suffix'                => ($data['suffix'] ?? 'none') === 'none' ? null : $data['suffix'],
+            'suffix'                => in_array($data['suffix'], ['N/A', 'none'], true) ? null : $data['suffix'],
             'sex'                   => $data['sex'] ?? null,
             'religion'              => $data['religion'] ?? null,
             'ethnic_group'          => $data['ethnicGroup'] ?? null,

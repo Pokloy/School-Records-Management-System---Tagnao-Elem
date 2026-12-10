@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Validator;
 class StaffController extends Controller
 {
     private const SEXES = ['Male', 'Female', 'N/A'];
-    private const SUFFIXES = ['none', 'Jr.', 'Sr.', 'II', 'III', 'IV', 'V'];
+    private const SUFFIXES = ['N/A', 'none', 'Jr.', 'Sr.', 'II', 'III', 'IV', 'V'];
 
     private const FUND_SOURCES = [
         'DepEd',
@@ -57,7 +57,7 @@ class StaffController extends Controller
             'firstName'           => 'required|string|max:100',
             'middleName'          => 'nullable|string|max:100',
             'lastName'            => 'required|string|max:100',
-            'suffix'              => 'nullable|in:' . implode(',', self::SUFFIXES),
+            'suffix'              => 'required|in:' . implode(',', self::SUFFIXES),
             'sex'                 => 'required|in:' . implode(',', self::SEXES),
             'religion'            => 'required|string|max:150',
             'ethnicGroup'         => 'required|string|max:150',
@@ -119,7 +119,7 @@ class StaffController extends Controller
             'first_name'            => $data['firstName'],
             'middle_name'           => $data['middleName'] ?? null,
             'last_name'             => $data['lastName'],
-            'suffix'                => ($data['suffix'] ?? 'none') === 'none' ? null : $data['suffix'],
+            'suffix'                => in_array($data['suffix'], ['N/A', 'none'], true) ? null : $data['suffix'],
             'sex'                   => $data['sex'] ?? null,
             'religion'              => $data['religion'] ?? null,
             'ethnic_group'          => $data['ethnicGroup'] ?? null,
