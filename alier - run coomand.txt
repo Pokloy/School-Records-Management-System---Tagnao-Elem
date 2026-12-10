@@ -34,7 +34,7 @@ recovery code: NJAN-H4Y9
 teacher-id: 05-0022
 teacher: godofdeath123 
 pass: P@ssword123
-recovery code: FZE2-EIFI
+recovery code: H20S-35G0
 
 staff-id: 32-0003
 staff: godoftime123
