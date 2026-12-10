@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SubmissionRequestController extends Controller
 {
@@ -476,6 +477,31 @@ class SubmissionRequestController extends Controller
         return response()->json($submissions);
     }
 
+    public function download(Request $request, DocumentSubmission $documentSubmission): BinaryFileResponse|JsonResponse
+    {
+        $teacher = $request->user('teacher');
+
+        if ($documentSubmission->teacher_id !== $teacher->id) {
+            return response()->json(['message' => 'Unauthorized.'], 403);
+        }
+
+        if ($documentSubmission->status !== DocumentSubmission::STATUS_APPROVED) {
+            return response()->json(['message' => 'This document is not available for download until it is approved.'], 403);
+        }
+
+        $filePath = $documentSubmission->file_path;
+        if (! is_string($filePath) || $filePath === '' || ! Storage::disk('public')->exists($filePath)) {
+            return response()->json(['message' => 'File not found.'], 404);
+        }
+
+        $originalName = $documentSubmission->original_name;
+
+        return response()->download(
+            Storage::disk('public')->path($filePath),
+            is_string($originalName) && $originalName !== '' ? $originalName : basename($filePath)
+        );
+    }
+
     public function directSubmit(Request $request): JsonResponse
     {
         $teacher = $request->user('teacher');
@@ -618,7 +644,7 @@ class SubmissionRequestController extends Controller
             'submission_code' => $sub->submission_code,
             'original_name' => $sub->original_name,
             'file_url' => $sub->file_path
-                ? '/storage/' . ltrim($sub->file_path, '/')
+                ? '/api/teacher/document-submissions/' . $sub->id . '/download'
                 : null,
             'file_size' => $sub->file_size,
             'formatted_size' => $sub->formatted_size,
@@ -635,9 +661,7 @@ class SubmissionRequestController extends Controller
             $data['versions'] = $sub->versions->map(fn ($v) => [
                 'version_number' => $v->version_number,
                 'original_name' => $v->original_name,
-                'file_url' => $v->file_path
-                    ? '/storage/' . ltrim($v->file_path, '/')
-                    : null,
+                'file_url' => null,
                 'status' => $v->status,
                 'revision_note' => $v->revision_note,
                 'submitted_at' => $v->submitted_at?->toIso8601String(),

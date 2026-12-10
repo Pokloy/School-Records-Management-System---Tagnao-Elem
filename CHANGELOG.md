@@ -54,3 +54,5 @@
 - Changed supported-browser downloads to use a Save As flow and keep the blocking loader open until the selected file is fully written. Unsupported browsers clearly fall back to their normal download flow.
 - Updated the global blocking loader to show sign-in-specific messaging during Admin, Staff, and Teacher login attempts.
 - Fixed copying Staff activation codes by adding the same clipboard fallback and success/error feedback used by Teacher account creation.
+- Routed Direct Submissions downloads through the authenticated teacher API, restricted downloads to the owning teacher and Approved submissions, and styled non-approved rows as gray and non-interactive.
+- Fixed stale Submission Approval details by fetching the selected submission fresh and showing a loading state instead of cached status while updating.

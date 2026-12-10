@@ -154,6 +154,7 @@ Route::prefix('teacher')->group(function () {
         Route::post('/submission-requests/{submissionRequest}/submit', [TeacherSubmissionRequestController::class, 'submit']);
         Route::get('/document-submissions/direct', [TeacherSubmissionRequestController::class, 'directSubmissions']);
         Route::post('/document-submissions/direct', [TeacherSubmissionRequestController::class, 'directSubmit']);
+        Route::get('/document-submissions/{documentSubmission}/download', [TeacherSubmissionRequestController::class, 'download']);
         Route::post('/document-submissions/{documentSubmission}/resubmit', [TeacherSubmissionRequestController::class, 'resubmit']);
 
         // Notifications

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, RefreshCw, FileUp } from "lucide-react";
 import TableRefreshButton from "@/components/common/TableRefreshButton";
-import { GetDirectSubmissions, ResubmitDocument } from "@/services/submissionRequestService";
+import { DownloadDocumentSubmission, GetDirectSubmissions, ResubmitDocument } from "@/services/submissionRequestService";
 
 const statusClass = {
     Submitted: "bg-sky-100 text-sky-800",
@@ -47,8 +47,12 @@ export default function DirectSubmissions() {
 
     const items = data?.data ?? [];
     const lastPage = data?.last_page ?? 1;
-    const openFile = (url) => {
-        if (url) window.open(url, "_blank", "noopener,noreferrer");
+    const openFile = async (submission) => {
+        try {
+            await DownloadDocumentSubmission(submission.id, submission.original_name);
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Unable to download the document.");
+        }
     };
 
     return (
@@ -71,19 +75,26 @@ export default function DirectSubmissions() {
                             <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-6"><Loader2 className="h-4 w-4 animate-spin inline mr-2" />Loading...</TableCell></TableRow>
                         ) : items.length === 0 ? (
                             <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-6">No direct uploads yet.</TableCell></TableRow>
-                        ) : items.map((s) => (
+                        ) : items.map((s) => {
+                            const downloadable = s.status === "Approved";
+                            return (
                             <TableRow
                                 key={s.id}
-                                role={s.file_url ? "link" : undefined}
-                                tabIndex={s.file_url ? 0 : undefined}
-                                onClick={s.file_url ? () => openFile(s.file_url) : undefined}
-                                onKeyDown={s.file_url ? (event) => {
+                                role={downloadable ? "link" : undefined}
+                                tabIndex={downloadable ? 0 : undefined}
+                                aria-disabled={!downloadable}
+                                onClick={downloadable ? () => openFile(s) : undefined}
+                                onKeyDown={downloadable ? (event) => {
                                     if (event.key === "Enter") {
                                         event.preventDefault();
-                                        openFile(s.file_url);
+                                        openFile(s);
                                     }
                                 } : undefined}
-                                className={s.file_url ? "cursor-pointer hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : ""}
+                                className={
+                                    downloadable
+                                        ? "cursor-pointer hover:bg-green-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        : "bg-gray-100 text-gray-500 cursor-not-allowed"
+                                }
                             >
                                 <TableCell className="px-4">
                                     <div className="font-medium">{s.document_name || "—"}</div>
@@ -97,11 +108,12 @@ export default function DirectSubmissions() {
                                     ) : s.status === "Approved" ? (
                                         <span className="text-xs text-green-600">Approved</span>
                                     ) : (
-                                        <span className="text-xs text-muted-foreground">Awaiting review</span>
+                                        <span className="text-xs text-gray-500">Awaiting review</span>
                                     )}
                                 </TableCell>
                             </TableRow>
-                        ))}
+                            );
+                        })}
                     </TableBody>
                 </Table>
             </div>
