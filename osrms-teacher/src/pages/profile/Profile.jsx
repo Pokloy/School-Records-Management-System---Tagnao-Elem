@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
     TeacherUpdateProfile,
+    TeacherMe,
     TeacherUploadAvatar,
     TeacherRemoveAvatar,
 } from "@/services/authService";
@@ -88,7 +89,7 @@ const InfoRow = ({ label, value }) => (
 const getInitials = (user) => {
     const parts = [user?.first_name, user?.last_name].filter(Boolean);
     if (!parts.length) return "T";
-    return parts.map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+    return parts.map((name) => name[0]).join("").slice(0, 2).toUpperCase();
 };
 
 const AvatarCard = ({ user, onUpdated }) => {
@@ -108,15 +109,15 @@ const AvatarCard = ({ user, onUpdated }) => {
         onSuccess: (data) => {
             const updated = data.teacher;
             localStorage.setItem("teacher_user", JSON.stringify(updated));
-            queryClient.invalidateQueries({ queryKey: ["teacher-me"] });
+            queryClient.setQueryData(["teacher-me"], { teacher: updated });
             toast.success("Profile picture updated.");
             clearPending();
             if (onUpdated) onUpdated(updated);
         },
         onError: (err) => {
             toast.error(
-                err.response?.data?.message ||
-                    err.response?.data?.errors?.avatar?.[0] ||
+                err.response?.data?.errors?.avatar?.[0] ||
+                    err.response?.data?.message ||
                     "Failed to upload profile picture."
             );
         },
@@ -127,7 +128,7 @@ const AvatarCard = ({ user, onUpdated }) => {
         onSuccess: (data) => {
             const updated = data.teacher;
             localStorage.setItem("teacher_user", JSON.stringify(updated));
-            queryClient.invalidateQueries({ queryKey: ["teacher-me"] });
+            queryClient.setQueryData(["teacher-me"], { teacher: updated });
             toast.success("Profile picture removed.");
             clearPending();
             if (onUpdated) onUpdated(updated);
@@ -691,17 +692,41 @@ const EditProfileDialog = ({ user, onSaved }) => {
 
 const Profile = () => {
     const { user: storedUser, setUser: setStoredUser } = useAuth();
-    const [user, setUser] = useState(storedUser);
+    const queryClient = useQueryClient();
+    const {
+        data: profileData,
+        isLoading: isLoadingProfile,
+        isError: profileLoadFailed,
+        error: profileLoadError,
+        refetch: refetchProfile,
+    } = useQuery({
+        queryKey: ["teacher-me"],
+        queryFn: TeacherMe,
+        initialData: storedUser ? { teacher: storedUser } : undefined,
+    });
+    const user = profileData?.teacher ?? storedUser;
 
     const handleSaved = (updated) => {
-        setUser(updated);
+        localStorage.setItem("teacher_user", JSON.stringify(updated));
         setStoredUser(updated);
+        queryClient.setQueryData(["teacher-me"], { teacher: updated });
     };
 
     if (!user) {
         return (
-            <div className="text-sm text-muted-foreground">
-                Unable to load profile. Please refresh.
+            <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
+                <p>
+                    {isLoadingProfile
+                        ? "Loading profile…"
+                        : profileLoadFailed
+                          ? `Profile request failed${profileLoadError.response?.status ? ` (HTTP ${profileLoadError.response.status})` : ""}. ${profileLoadError.response?.data?.message || profileLoadError.message}`
+                          : "Unable to load profile."}
+                </p>
+                {!isLoadingProfile && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => refetchProfile()}>
+                        Retry
+                    </Button>
+                )}
             </div>
         );
     }

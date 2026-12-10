@@ -18,7 +18,10 @@ const AuthProtector = () => {
         }
 
         try {
-            await TeacherMe();
+            const data = await TeacherMe();
+            if (data?.teacher) {
+                localStorage.setItem("teacher_user", JSON.stringify(data.teacher));
+            }
             setStatus("valid");
         } catch {
             localStorage.removeItem("teacher_token");

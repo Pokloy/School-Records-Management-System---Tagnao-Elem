@@ -33,9 +33,7 @@ export const TeacherUpdateProfile = async (payload) => {
 export const TeacherUploadAvatar = async (file) => {
     const formData = new FormData();
     formData.append("avatar", file);
-    const response = await api.post("/teacher/profile/avatar", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await api.post("/teacher/profile/avatar", formData);
     return response.data;
 };
 
