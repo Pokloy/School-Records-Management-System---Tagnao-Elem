@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, RefreshCw, FileUp } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw, FileUp } from "lucide-react";
 import TableRefreshButton from "@/components/common/TableRefreshButton";
 import { DownloadDocumentSubmission, GetDirectSubmissions, ResubmitDocument } from "@/services/submissionRequestService";
 
@@ -46,6 +46,7 @@ export default function DirectSubmissions() {
     });
 
     const items = data?.data ?? [];
+    const resubmission = items.find((submission) => submission.id === resubmitId);
     const lastPage = data?.last_page ?? 1;
     const openFile = async (submission) => {
         try {
@@ -131,6 +132,15 @@ export default function DirectSubmissions() {
                         <DialogTitle>Resubmit Revised Document</DialogTitle>
                         <DialogDescription>Upload the corrected file. It will go through admin review again.</DialogDescription>
                     </DialogHeader>
+                    {resubmission?.revision_note && (
+                        <div className="rounded-md border border-orange-200 bg-orange-50 p-3">
+                            <p className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-orange-700">
+                                <AlertCircle className="h-3.5 w-3.5" />
+                                Admin requested these changes
+                            </p>
+                            <p className="whitespace-pre-wrap text-xs text-orange-800">{resubmission.revision_note}</p>
+                        </div>
+                    )}
                     <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed p-3 text-sm text-muted-foreground hover:bg-muted/40">
                         <FileUp className="h-4 w-4" />
                         <span className="truncate">{file ? file.name : "Choose revised file"}</span>
