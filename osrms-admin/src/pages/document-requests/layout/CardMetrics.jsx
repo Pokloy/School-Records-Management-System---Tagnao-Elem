@@ -9,7 +9,6 @@ import {
     ClipboardList,
     Clock,
     Eye,
-    Loader2,
     CheckCircle2,
     AlertCircle,
     Ban,
@@ -50,14 +49,6 @@ const CardMetrics = () => {
         },
         {
             id: 4,
-            title: "Processing",
-            value: data?.processing ?? 0,
-            icon: Loader2,
-            bgColor: "bg-purple-100",
-            iconColor: "text-purple-600",
-        },
-        {
-            id: 5,
             title: "Fulfilled",
             value: data?.fulfilled ?? 0,
             icon: CheckCircle2,
@@ -65,7 +56,7 @@ const CardMetrics = () => {
             iconColor: "text-green-600",
         },
         {
-            id: 6,
+            id: 5,
             title: "Unavailable",
             value: data?.unavailable ?? 0,
             icon: AlertCircle,

@@ -10,6 +10,13 @@ Storage linking (to make profile picture work):
 & "C:\php 8.3\php.exe" artisan storage:link
 & "C:\php 8.3\php.exe" artisan route:clear
 & "C:\php 8.3\php.exe" artisan config:clear
+in cmd: 
+php artisan storage:link
+php artisan route:clear
+php artisan config:clear
+
+if the recovery code dont work please run again the: 
+php artisan migrate
 
 copy .env.example file: 
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }

@@ -138,7 +138,7 @@ const SubmitRequestDialog = () => {
             <DialogTrigger asChild>
                 <Button>
                     <Plus />
-                    Request Document
+                    Document Request
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-sm">

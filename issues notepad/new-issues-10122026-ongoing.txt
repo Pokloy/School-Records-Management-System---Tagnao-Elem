@@ -1,0 +1,2 @@
+- removing N/A in staff and teacher account creation
+- school-id not detected in account activation if its less than 6

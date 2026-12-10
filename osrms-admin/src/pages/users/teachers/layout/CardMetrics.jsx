@@ -31,7 +31,7 @@ const METRIC_CONFIG = [
     },
     {
         key: "inactive",
-        title: "Disabled Accounts",
+        title: "Inactive Account",
         icon: CircleX,
         bgColor: "bg-red-100",
         iconColor: "text-red-600",

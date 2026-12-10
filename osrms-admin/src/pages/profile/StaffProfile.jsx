@@ -67,9 +67,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "im
 const InfoRow = ({ label, value }) => (
     <div className="grid grid-cols-2 gap-2 py-2.5 text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-medium">
-            {value || <span className="text-muted-foreground italic">—</span>}
-        </span>
+        <span className="font-medium">{value || "N/A"}</span>
     </div>
 );
 
