@@ -269,8 +269,8 @@ These are black-box tests: perform them through the application UI and judge onl
 ### 2.2 osrms-teacher (Teacher side)
 
 **NF-19 — Open direct-submission files from rows**
-- Open Direct Submissions and click or keyboard-activate a row with an attached file.
-- **Expected:** The correct file opens; the separate File column is absent and the table remains aligned.
+- Open Direct Submissions and inspect the submission table.
+- **Expected:** Direct submissions appear in the table without a separate File column, and the table remains aligned. Download eligibility is covered by the latest Direct Submissions test below.
 
 **NF-20 — Upload or resubmit a direct submission**
 - Upload an allowed document, then perform a resubmission when an eligible record is available. Inspect the list and Notifications after each action.
@@ -393,3 +393,17 @@ These are black-box tests: perform them through the application UI and judge onl
 **NF-49 — Copy a Staff activation code**
 - Create a Staff account, then click the copy icon beside its one-time activation code. Paste the result into a text field.
 - **Expected:** The pasted value exactly matches the activation code, the button shows its copied state briefly, and a success toast appears. If clipboard access is unavailable, the fallback copies the code or reports an error.
+
+## 3. Latest Function Test
+
+### 3.1 osrms-teacher (Teacher side)
+
+**LF-01 — Download only approved direct submissions**
+- Sign in as a teacher who has direct submissions with different statuses. Open Direct Submissions and inspect each row. Try clicking and keyboard-activating both an Approved row and rows that are not Approved. If a submission is awaiting review, repeat after an administrator approves it.
+- **Expected:** Non-approved rows appear gray and locked; activating them does not download a file. An Approved row is interactive and downloads its document with the original filename. Once a pending submission is approved, refreshing the list shows it as downloadable.
+
+### 3.2 osrms-admin (Admin/Staff side)
+
+**LF-02 — Show the latest status in Submission Approval details**
+- As an administrator or authorized staff user, request a revision for a submission that is Under Review. As its teacher, resubmit the revised file. Return to Submission Approval, refresh the table, and open that submission row.
+- **Expected:** The row and details dialog both show Resubmitted after the latest details load. The dialog does not leave an outdated Under Review status visible while it fetches the latest record.

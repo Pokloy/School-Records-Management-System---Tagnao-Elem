@@ -1,0 +1,62 @@
+make sure you use cmd.
+
+
+control+shift+N for incognito
+
+admin: npm run dev  
+
+teacher: npm run dev     
+
+server: "C:\php 8.3\php.exe" artisan serve --host=0.0.0.0 --port=8000
+
+Storage linking (to make profile picture work): 
+"C:\php 8.3\php.exe" artisan storage:link
+
+migrate database command: 
+"C:\php 8.3\php.exe" artisan migrate
+
+
+alier-laptop ipconfig: 
+%windir%\System32\ipconfig.exe
+
+teacher-id: 01-0001
+teacher: matafuki123
+pass: pAssword$123
+recovery code: 9FOL-5IP8
+
+
+
+teacher-id: 23-0021
+teacher: darlenecar312
+pass: pAssword$123
+recovery code: HMGP-JHEL
+
+
+staff-id: 32-0001
+teacher: salsalani31
+pass: St@ff123
+recovery code: OV1U-QFXR
+
+
+
+test accounts. 
+
+teacher-id: 32-0002
+teacher: godoflife123
+pass: P@ssword123
+recovery code: 0NFM-E53O 
+
+staff-id: 77-2263
+teacher: godofspace123 
+pass: P@ssword123
+recovery code: 12NK-X618
+
+teacher-id: 77-2261
+teacher: godofdeath123 
+pass: P@ssword123
+recovery code: 
+
+staff-id: 77-2264
+teacher: godoftime123
+pass: P@ssword123
+recovery code: 

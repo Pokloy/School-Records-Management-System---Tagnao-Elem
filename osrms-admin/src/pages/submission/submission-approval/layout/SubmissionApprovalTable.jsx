@@ -119,13 +119,19 @@ const SubmissionApprovalTable = () => {
         keepPreviousData: true,
     });
 
-    const { data: detailData, isLoading: detailLoading } = useQuery({
+    const {
+        data: detailData,
+        isFetching: detailFetching,
+        isError: detailError,
+    } = useQuery({
         queryKey: ["document-submission", reviewId],
         queryFn: () => GetDocumentSubmission(reviewId),
         enabled: !!reviewId,
+        staleTime: 0,
+        refetchOnMount: "always",
     });
 
-    const detail = detailData?.submission;
+    const detail = detailFetching || detailError ? undefined : detailData?.submission;
 
     const invalidate = () => {
         queryClient.invalidateQueries({ queryKey: ["document-submissions"] });
@@ -384,10 +390,16 @@ const SubmissionApprovalTable = () => {
                         </DialogDescription>
                     </DialogHeader>
 
-                    {detailLoading && (
+                    {detailFetching && (
                         <div className="flex justify-center py-10">
                             <Loader className="animate-spin text-muted-foreground" />
                         </div>
+                    )}
+
+                    {!detailFetching && detailError && (
+                        <p className="py-6 text-center text-sm text-destructive">
+                            Failed to load the latest submission details. Please close and reopen the submission.
+                        </p>
                     )}
 
                     {detail && (

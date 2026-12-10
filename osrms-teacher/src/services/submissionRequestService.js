@@ -77,3 +77,18 @@ export const GetDirectSubmissions = async ({ page = 1 } = {}) => {
     const response = await api.get("/teacher/document-submissions/direct", { params: { page } });
     return response.data;
 };
+
+export const DownloadDocumentSubmission = async (submissionId, fileName) => {
+    const response = await api.get(`/teacher/document-submissions/${submissionId}/download`, {
+        responseType: "blob",
+    });
+
+    const url = window.URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName || "document";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+};
