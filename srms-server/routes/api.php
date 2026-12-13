@@ -178,6 +178,7 @@ Route::prefix('teacher')->group(function () {
 // Admin document requests (teacher-initiated requests for documents)
 Route::prefix('admin/document-requests')->middleware('auth:admin,staff')->group(function () {
     Route::get('/metrics', [AdminDocumentRequestController::class, 'metrics']);
+    Route::post('/download-multiple', [AdminDocumentRequestController::class, 'downloadMultiple']);
     Route::get('/', [AdminDocumentRequestController::class, 'index']);
     Route::get('/{documentRequest}', [AdminDocumentRequestController::class, 'show']);
     Route::post('/{documentRequest}/acknowledge', [AdminDocumentRequestController::class, 'acknowledge']);

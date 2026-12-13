@@ -167,12 +167,6 @@ function EventBar({ event, onSelect, onDismiss }) {
     const { bg, text } = getTypeStyle(event.type);
     const [popoverOpen, setPopoverOpen] = React.useState(false);
 
-    const handleDismissClick = (e) => {
-        e.stopPropagation();
-        setPopoverOpen(false);
-        onDismiss(event.id);
-    };
-
     return (
         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
             <PopoverTrigger asChild>
@@ -202,28 +196,6 @@ function EventBar({ event, onSelect, onDismiss }) {
                     onMouseLeave={() => setPopoverOpen(false)}
                 >
                     <span className="flex-1 truncate pr-1 uppercase">{event.document_code}</span>
-
-                    {/* Remove (×) button — always visible on small bar, easy to tap */}
-                    <span
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Remove ${event.document_name} from calendar`}
-                        className="
-                            ml-auto shrink-0 rounded-sm p-0.5
-                            opacity-0 group-hover:opacity-100 focus:opacity-100
-                            hover:bg-white/20 transition-opacity
-                        "
-                        onClick={handleDismissClick}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                handleDismissClick(e);
-                            }
-                        }}
-                        onMouseEnter={(e) => e.stopPropagation()}
-                    >
-                        <X className="w-2.5 h-2.5" />
-                    </span>
                 </div>
             </PopoverTrigger>
 

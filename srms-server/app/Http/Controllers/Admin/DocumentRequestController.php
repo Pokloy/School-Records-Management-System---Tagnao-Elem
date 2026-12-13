@@ -458,6 +458,114 @@ class DocumentRequestController extends Controller
     }
 
     /**
+     * Download multiple fulfilled document requests as a zip archive.
+     */
+    public function downloadMultiple(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse|JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'required|integer|exists:document_requests,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Invalid or missing document request IDs.',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $ids = $validator->validated()['ids'];
+
+        $documentRequests = DocumentRequest::with('teacher')
+            ->whereIn('id', $ids)
+            ->where('status', DocumentRequest::STATUS_FULFILLED)
+            ->whereNotNull('file_path')
+            ->get();
+
+        if ($documentRequests->isEmpty()) {
+            return response()->json([
+                'message' => 'No valid fulfilled documents found for the selected requests.',
+            ], 404);
+        }
+
+        // Check if all selected requests belong to the exact same teacher
+        $uniqueTeacherIds = $documentRequests->pluck('teacher_id')->unique();
+        if ($uniqueTeacherIds->count() === 1) {
+            $teacher = $documentRequests->first()->teacher;
+            if ($teacher) {
+                $teacherName = trim(implode('_', array_filter([
+                    $teacher->first_name,
+                    $teacher->last_name,
+                ])));
+                if (!$teacherName && $teacher->username) {
+                    $teacherName = $teacher->username;
+                }
+                $teacherName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $teacherName);
+                $zipFileName = ($teacherName ?: 'teacher') . '_documents.zip';
+            } else {
+                $zipFileName = 'fulfilled_document_requests.zip';
+            }
+        } else {
+            $zipFileName = 'fulfilled_document_requests.zip';
+        }
+
+        $zipPath = storage_path('app/public/' . $zipFileName);
+
+        if (file_exists($zipPath)) {
+            @unlink($zipPath);
+        }
+
+        if (!class_exists('ZipArchive')) {
+            // Fallback: If ZipArchive extension is not enabled in PHP, create a tar or return individual / first or custom error response
+            return response()->json([
+                'message' => 'The PHP Zip extension is not enabled on this server. Please enable zip extension.',
+            ], 500);
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) {
+            $addedFiles = 0;
+            foreach ($documentRequests as $docReq) {
+                $absolutePath = storage_path('app/public/' . $docReq->file_path);
+                if (file_exists($absolutePath)) {
+                    $originalName = $docReq->file_original_name ?: basename($absolutePath);
+                    $entryName = $docReq->request_code . '_' . $originalName;
+                    $zip->addFile($absolutePath, $entryName);
+                    $addedFiles++;
+                }
+            }
+            $zip->close();
+
+            if ($addedFiles === 0) {
+                if (file_exists($zipPath)) {
+                    @unlink($zipPath);
+                }
+                return response()->json([
+                    'message' => 'Files could not be found on storage.',
+                ], 404);
+            }
+
+            AuditLogService::log(
+                actor: $this->actor($request),
+                role: AuditLog::ROLE_ADMIN,
+                action: AuditLog::ACT_DOC_REQ_DOWNLOAD,
+                category: AuditLog::CAT_DOC_REQUESTS,
+                description: 'Admin batch downloaded ' . $addedFiles . ' fulfilled document request(s).',
+                subjectLabel: 'BATCH-' . count($ids),
+            );
+
+            return response()->download($zipPath, $zipFileName, [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="' . $zipFileName . '"',
+            ])->deleteFileAfterSend(true);
+        }
+
+        return response()->json([
+            'message' => 'Failed to create zip archive for batch download.',
+        ], 500);
+    }
+
+    /**
      * Download the fulfilled document file.
      */
     public function download(DocumentRequest $documentRequest): \Symfony\Component\HttpFoundation\BinaryFileResponse|JsonResponse

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import TableRefreshButton from "@/components/common/TableRefreshButton";
@@ -68,6 +69,7 @@ import {
     MarkDocumentRequestUnavailable,
     CancelDocumentRequest,
     DownloadDocumentRequest,
+    DownloadMultipleDocumentRequests,
 } from "@/services/documentRequestService";
 
 const statusClassName = {
@@ -104,6 +106,8 @@ const DocumentRequestTable = () => {
     const [status, setStatus] = useState("All");
     const [page, setPage] = useState(1);
     const [selectedId, setSelectedId] = useState(null);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [batchDownloading, setBatchDownloading] = useState(false);
 
     // Fulfill dialog state
     const [fulfillOpen, setFulfillOpen] = useState(false);
@@ -136,6 +140,45 @@ const DocumentRequestTable = () => {
     const lastPage = data?.last_page ?? 1;
     const currentPage = data?.current_page ?? 1;
     const detail = detailData?.request;
+
+    // Reset selected IDs when page or filter changes
+    useEffect(() => {
+        setSelectedIds([]);
+    }, [page, status, debouncedSearch]);
+
+    const fulfilledRequests = requests.filter((r) => r.status === "Fulfilled");
+    const allFulfilledIds = fulfilledRequests.map((r) => r.id);
+    const isAllSelected = allFulfilledIds.length > 0 && allFulfilledIds.every((id) => selectedIds.includes(id));
+    const isSomeSelected = selectedIds.length > 0 && !isAllSelected;
+
+    const handleSelectAll = (checked) => {
+        if (checked) {
+            setSelectedIds(allFulfilledIds);
+        } else {
+            setSelectedIds([]);
+        }
+    };
+
+    const handleSelectOne = (id, checked) => {
+        if (checked) {
+            setSelectedIds((prev) => [...prev, id]);
+        } else {
+            setSelectedIds((prev) => prev.filter((i) => i !== id));
+        }
+    };
+
+    const handleBatchDownload = async () => {
+        if (selectedIds.length === 0 || batchDownloading) return;
+        setBatchDownloading(true);
+        try {
+            await DownloadMultipleDocumentRequests(selectedIds);
+            toast.success("Successfully downloaded selected files.");
+        } catch {
+            toast.error("Failed to download selected documents. Please try again.");
+        } finally {
+            setBatchDownloading(false);
+        }
+    };
 
     const invalidate = () => {
         const invalidations = [
@@ -223,6 +266,18 @@ const DocumentRequestTable = () => {
                     </TabsList>
                 </Tabs>
                 <div className="flex flex-wrap items-center justify-end gap-2">
+                    {selectedIds.length > 0 && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-9 gap-1 text-green-700 border-green-300 hover:bg-green-50"
+                            onClick={handleBatchDownload}
+                            disabled={batchDownloading}
+                        >
+                            {batchDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                            <span>Download Selected ({selectedIds.length})</span>
+                        </Button>
+                    )}
                     <Field className="w-full sm:w-[290px]">
                         <InputGroup className="h-9">
                             <InputGroupInput
@@ -244,6 +299,15 @@ const DocumentRequestTable = () => {
                 <Table>
                     <TableHeader className="bg-[#00601c]">
                         <TableRow className="hover:bg-[#00601c]">
+                            <TableHead className="w-12 text-center text-white">
+                                <Checkbox
+                                    aria-label="Select all fulfilled requests"
+                                    checked={isAllSelected ? true : isSomeSelected ? "indeterminate" : false}
+                                    onCheckedChange={handleSelectAll}
+                                    disabled={allFulfilledIds.length === 0}
+                                    className="border-white data-[state=checked]:bg-white data-[state=checked]:text-[#00601c]"
+                                />
+                            </TableHead>
                             <TableHead className="text-white">Request ID</TableHead>
                             <TableHead className="text-white">Teacher</TableHead>
                             <TableHead className="text-white">Document</TableHead>
@@ -254,55 +318,67 @@ const DocumentRequestTable = () => {
                     <TableBody>
                         {isLoading ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="text-center text-muted-foreground">
                                     <Loader className="mx-auto animate-spin" />
                                     Loading document requests...
                                 </TableCell>
                             </TableRow>
                         ) : isError ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center text-destructive">
+                                <TableCell colSpan={6} className="text-center text-destructive">
                                     <DatabaseX className="mx-auto" />
                                     Failed to load document requests.
                                 </TableCell>
                             </TableRow>
                         ) : requests.length > 0 ? (
-                            requests.map((req) => (
-                                <TableRow
-                                    key={req.id}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={`Review request ${req.request_code}`}
-                                    onClick={() => openDetail(req.id)}
-                                    onKeyDown={(event) => {
-                                        if (event.key === "Enter" || event.key === " ") {
-                                            event.preventDefault();
-                                            openDetail(req.id);
-                                        }
-                                    }}
-                                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    <TableCell className="font-medium">{req.request_code}</TableCell>
-                                    <TableCell>
-                                        <div className="flex flex-col">
-                                            <span>{req.teacher?.name ?? "—"}</span>
-                                            {req.teacher?.teacher_id && (
-                                                <span className="text-muted-foreground text-xs">{req.teacher.teacher_id}</span>
-                                            )}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>{req.document_name}</TableCell>
-                                    <TableCell>{formatDate(req.request_date)}</TableCell>
-                                    <TableCell>
-                                        <Badge className={statusClassName[req.status] || ""}>
-                                            {req.status}
-                                        </Badge>
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                            requests.map((req) => {
+                                const isFulfilled = req.status === "Fulfilled";
+                                const isChecked = selectedIds.includes(req.id);
+                                return (
+                                    <TableRow
+                                        key={req.id}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={`Review request ${req.request_code}`}
+                                        onClick={() => openDetail(req.id)}
+                                        onKeyDown={(event) => {
+                                            if (event.key === "Enter" || event.key === " ") {
+                                                event.preventDefault();
+                                                openDetail(req.id);
+                                            }
+                                        }}
+                                        className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        <TableCell className="w-12 text-center" onClick={(e) => e.stopPropagation()}>
+                                            <Checkbox
+                                                aria-label={`Select request ${req.request_code}`}
+                                                checked={isChecked}
+                                                disabled={!isFulfilled}
+                                                onCheckedChange={(checked) => handleSelectOne(req.id, checked)}
+                                            />
+                                        </TableCell>
+                                        <TableCell className="font-medium">{req.request_code}</TableCell>
+                                        <TableCell>
+                                            <div className="flex flex-col">
+                                                <span>{req.teacher?.name ?? "—"}</span>
+                                                {req.teacher?.teacher_id && (
+                                                    <span className="text-muted-foreground text-xs">{req.teacher.teacher_id}</span>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{req.document_name}</TableCell>
+                                        <TableCell>{formatDate(req.request_date)}</TableCell>
+                                        <TableCell>
+                                            <Badge className={statusClassName[req.status] || ""}>
+                                                {req.status}
+                                            </Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="text-center text-muted-foreground">
                                     <SearchAlert className="mx-auto" />
                                     No document requests found.
                                 </TableCell>

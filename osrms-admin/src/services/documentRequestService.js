@@ -64,6 +64,33 @@ export const DownloadDocumentRequest = async (id, fileName) => {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+export const DownloadMultipleDocumentRequests = async (ids) => {
+    const response = await api.post(
+        "/admin/document-requests/download-multiple",
+        { ids },
+        { responseType: "blob" }
+    );
+
+    // Extract filename from Content-Disposition header if available
+    let fileName = "fulfilled_document_requests.zip";
+    const disposition = response.headers["content-disposition"];
+    if (disposition && disposition.includes("filename=")) {
+        const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (match && match[1]) {
+            fileName = match[1].replace(/['"]/g, "");
+        }
+    }
+
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
 // Admin notifications
 export const GetAdminNotifications = async ({ page = 1, filter = "all" } = {}) => {
     const response = await api.get("/admin/notifications", { params: { page, filter } });

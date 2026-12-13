@@ -80,6 +80,7 @@ class AuditLog extends Model
     public const ACT_DOC_REQ_FULFILLED    = 'document_request.fulfilled';
     public const ACT_DOC_REQ_UNAVAILABLE  = 'document_request.unavailable';
     public const ACT_DOC_REQ_CANCELLED    = 'document_request.cancelled';
+    public const ACT_DOC_REQ_DOWNLOAD     = 'document_request.download';
     public const ACT_NOTIFICATION_READ    = 'notification.read';
     public const ACT_NOTIFICATIONS_MARKED_READ = 'notifications.marked_read';
 
