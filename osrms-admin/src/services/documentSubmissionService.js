@@ -56,3 +56,29 @@ export const DownloadDocumentSubmission = async (id, onDownloadProgress) => {
         onDownloadProgress,
     });
 };
+
+export const DownloadMultipleDocumentSubmissions = async (ids) => {
+    const response = await api.post(
+        "/admin/document-submissions/download-multiple",
+        { ids },
+        { responseType: "blob" }
+    );
+
+    let fileName = "document_submissions.zip";
+    const disposition = response.headers["content-disposition"];
+    if (disposition && disposition.includes("filename=")) {
+        const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (match?.[1]) {
+            fileName = match[1].replace(/['"]/g, "");
+        }
+    }
+
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};

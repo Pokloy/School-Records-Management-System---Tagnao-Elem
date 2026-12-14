@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import TableRefreshButton from "@/components/common/TableRefreshButton";
 import BlockingLoaderDialog from "@/components/common/BlockingLoaderDialog";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
 import { Field } from "@/components/ui/field";
@@ -59,6 +60,7 @@ import {
     ApproveDocumentSubmission,
     RequestRevision,
     DownloadDocumentSubmission,
+    DownloadMultipleDocumentSubmissions,
 } from "@/services/documentSubmissionService";
 
 /* ─── helpers ────────────────────────────────────────────────── */
@@ -111,6 +113,8 @@ const SubmissionApprovalTable = () => {
     const [downloading, setDownloading]   = useState(false);
     const [downloadProgress, setDownloadProgress] = useState(null);
     const [downloadPhase, setDownloadPhase] = useState("selecting");
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [batchDownloading, setBatchDownloading] = useState(false);
     const queryClient = useQueryClient();
 
     const { data, isLoading, isError, isFetching, refetch } = useQuery({
@@ -174,6 +178,53 @@ const SubmissionApprovalTable = () => {
 
     const submissions = data?.data ?? [];
     const lastPage = data?.last_page ?? 1;
+
+    const allSubmissionIds = submissions.map((submission) => submission.id);
+    const isAllSelected = allSubmissionIds.length > 0 &&
+        allSubmissionIds.every((id) => selectedIds.includes(id));
+    const isSomeSelected = selectedIds.length > 0 && !isAllSelected;
+
+    const handleSelectAll = (checked) => {
+        setSelectedIds(checked ? allSubmissionIds : []);
+    };
+
+    const handleSelectOne = (id, checked) => {
+        setSelectedIds((previous) =>
+            checked
+                ? [...previous, id]
+                : previous.filter((selectedId) => selectedId !== id)
+        );
+    };
+
+    const handleStatusChange = (value) => {
+        setSelectedIds([]);
+        setStatus(value);
+        setPage(1);
+    };
+
+    const handleSearchChange = (value) => {
+        setSelectedIds([]);
+        setSearch(value);
+        setPage(1);
+    };
+
+    const handlePageChange = (value) => {
+        setSelectedIds([]);
+        setPage(value);
+    };
+
+    const handleBatchDownload = async () => {
+        if (selectedIds.length === 0 || batchDownloading) return;
+        setBatchDownloading(true);
+        try {
+            await DownloadMultipleDocumentSubmissions(selectedIds);
+            toast.success("Successfully downloaded selected submissions.");
+        } catch {
+            toast.error("Failed to download selected submissions. Please try again.");
+        } finally {
+            setBatchDownloading(false);
+        }
+    };
 
     const canReview = detail &&
         ["Submitted", "Under Review", "Resubmitted"].includes(detail.status);
@@ -256,7 +307,7 @@ const SubmissionApprovalTable = () => {
             <div className="grid gap-2">
                 {/* Filters */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Tabs value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
+                    <Tabs value={status} onValueChange={handleStatusChange}>
                         <TabsList className="flex-wrap">
                             <TabsTrigger value="All">All</TabsTrigger>
                             <TabsTrigger value="Submitted">Submitted</TabsTrigger>
@@ -267,6 +318,20 @@ const SubmissionApprovalTable = () => {
                     </Tabs>
 
                     <div className="flex flex-wrap items-center justify-end gap-2">
+                        {selectedIds.length > 0 && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-9 gap-1 text-green-700 border-green-300 hover:bg-green-50"
+                                onClick={handleBatchDownload}
+                                disabled={batchDownloading}
+                            >
+                                {batchDownloading
+                                    ? <Loader2 className="h-4 w-4 animate-spin" />
+                                    : <Download className="h-4 w-4" />}
+                                <span>Download Selected ({selectedIds.length})</span>
+                            </Button>
+                        )}
                         <Field className="w-full sm:w-[290px]">
                             <InputGroup className="h-9">
                                 <InputGroupAddon>
@@ -276,7 +341,7 @@ const SubmissionApprovalTable = () => {
                                     id="search"
                                     placeholder="Search submissions..."
                                     value={search}
-                                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                                    onChange={(e) => handleSearchChange(e.target.value)}
                                 />
                             </InputGroup>
                         </Field>
@@ -289,6 +354,15 @@ const SubmissionApprovalTable = () => {
                     <Table>
                         <TableHeader className="bg-[#00601c]">
                             <TableRow className="hover:bg-[#00601c]">
+                                <TableHead className="w-12 text-center text-white">
+                                    <Checkbox
+                                        aria-label="Select all submissions"
+                                        checked={isAllSelected ? true : isSomeSelected ? "indeterminate" : false}
+                                        onCheckedChange={handleSelectAll}
+                                        disabled={allSubmissionIds.length === 0}
+                                        className="border-white data-[state=checked]:bg-white data-[state=checked]:text-[#00601c]"
+                                    />
+                                </TableHead>
                                 <TableHead className="text-white">Submission ID</TableHead>
                                 <TableHead className="text-white">Teacher</TableHead>
                                 <TableHead className="text-white">Request ID</TableHead>
@@ -302,7 +376,7 @@ const SubmissionApprovalTable = () => {
                         <TableBody>
                             {isLoading && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                                    <TableCell colSpan={8} className="text-center text-muted-foreground">
                                         <Loader className="mx-auto animate-spin" />
                                         Loading submissions...
                                     </TableCell>
@@ -311,7 +385,7 @@ const SubmissionApprovalTable = () => {
 
                             {!isLoading && isError && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-destructive">
+                                    <TableCell colSpan={8} className="text-center text-destructive">
                                         Failed to load submissions.
                                     </TableCell>
                                 </TableRow>
@@ -319,7 +393,7 @@ const SubmissionApprovalTable = () => {
 
                             {!isLoading && !isError && submissions.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                                    <TableCell colSpan={8} className="text-center text-muted-foreground">
                                         <SearchX className="mx-auto" />
                                         No submissions found.
                                     </TableCell>
@@ -341,6 +415,13 @@ const SubmissionApprovalTable = () => {
                                     }}
                                     className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
+                                    <TableCell className="w-12 text-center" onClick={(e) => e.stopPropagation()}>
+                                        <Checkbox
+                                            aria-label={`Select submission ${s.submission_code}`}
+                                            checked={selectedIds.includes(s.id)}
+                                            onCheckedChange={(checked) => handleSelectOne(s.id, checked)}
+                                        />
+                                    </TableCell>
                                     <TableCell className="font-medium font-mono text-xs">
                                         {s.submission_code}
                                     </TableCell>
@@ -370,7 +451,7 @@ const SubmissionApprovalTable = () => {
                         <PaginationControls
                             page={page}
                             totalPages={lastPage}
-                            onPageChange={setPage}
+                            onPageChange={handlePageChange}
                         />
                     </div>
                 </div>

@@ -294,6 +294,102 @@ class DocumentSubmissionController extends Controller
         );
     }
 
+    public function downloadMultiple(Request $request): BinaryFileResponse|JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'required|integer|exists:document_submissions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Invalid or missing document submission IDs.',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $ids = $validator->validated()['ids'];
+        $documentSubmissions = DocumentSubmission::with('teacher')
+            ->whereIn('id', $ids)
+            ->get();
+
+        if ($documentSubmissions->isEmpty()) {
+            return response()->json([
+                'message' => 'No valid document submissions found for the selected IDs.',
+            ], 404);
+        }
+
+        $downloadName = 'document_submissions.zip';
+        $uniqueTeacherIds = $documentSubmissions->pluck('teacher_id')->unique();
+        if ($uniqueTeacherIds->count() === 1) {
+            $teacher = $documentSubmissions->first()->teacher;
+            if ($teacher) {
+                $teacherName = trim(implode('_', array_filter([
+                    $teacher->first_name,
+                    $teacher->last_name,
+                ])));
+                if (!$teacherName && $teacher->username) {
+                    $teacherName = $teacher->username;
+                }
+                $teacherName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $teacherName);
+                if ($teacherName) {
+                    $downloadName = $teacherName . '_documents.zip';
+                }
+            }
+        }
+
+        if (!class_exists('ZipArchive')) {
+            return response()->json([
+                'message' => 'The PHP Zip extension is not enabled on this server.',
+            ], 500);
+        }
+
+        $zipFileName = 'document_submissions_' . uniqid() . '.zip';
+        $zipPath = storage_path('app/public/' . $zipFileName);
+        $zip = new \ZipArchive();
+
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return response()->json([
+                'message' => 'Failed to create zip archive for batch download.',
+            ], 500);
+        }
+
+        $addedFiles = 0;
+        foreach ($documentSubmissions as $submission) {
+            $filePath = $submission->getAttribute('file_path');
+            if (!is_string($filePath) || $filePath === '' ||
+                !Storage::disk('public')->exists($filePath)) {
+                continue;
+            }
+
+            $originalName = $submission->getAttribute('original_name');
+            $originalName = is_string($originalName) && $originalName !== ''
+                ? $originalName
+                : basename($filePath);
+            $entryName = $submission->submission_code . '_' . $originalName;
+
+            if ($zip->addFile(Storage::disk('public')->path($filePath), $entryName)) {
+                $addedFiles++;
+            }
+        }
+
+        $zip->close();
+
+        if ($addedFiles === 0) {
+            if (file_exists($zipPath)) {
+                @unlink($zipPath);
+            }
+
+            return response()->json([
+                'message' => 'Files could not be found on storage.',
+            ], 404);
+        }
+
+        return response()->download($zipPath, $downloadName, [
+            'Content-Type' => 'application/zip',
+        ])->deleteFileAfterSend(true);
+    }
+
     private function formatSubmission(DocumentSubmission $item, bool $detailed = false): array
     {
         $teacher = $item->teacher;

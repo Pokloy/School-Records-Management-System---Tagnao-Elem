@@ -485,7 +485,7 @@ function buildDayButtonComponent(eventsByDate, onEventSelect, onDismissRequest) 
             </div>
         );
 
-        if (dayEvents.length === 0) {
+        if (dayEvents.length < 3) {
             return buttonContent;
         }
 

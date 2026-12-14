@@ -120,6 +120,7 @@ Route::prefix('admin/submission-requests')->middleware('auth:admin,staff')->grou
 // Admin document submissions (approval)
 Route::prefix('admin/document-submissions')->middleware('auth:admin,staff')->group(function () {
     Route::get('/metrics', [DocumentSubmissionController::class, 'metrics']);
+    Route::post('/download-multiple', [DocumentSubmissionController::class, 'downloadMultiple']);
     Route::get('/', [DocumentSubmissionController::class, 'index']);
     Route::get('/{documentSubmission}', [DocumentSubmissionController::class, 'show']);
     Route::post('/{documentSubmission}/mark-under-review', [DocumentSubmissionController::class, 'markUnderReview']);
