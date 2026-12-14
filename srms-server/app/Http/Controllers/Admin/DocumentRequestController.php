@@ -488,7 +488,8 @@ class DocumentRequestController extends Controller
             ], 404);
         }
 
-        // Check if all selected requests belong to the exact same teacher
+        // Determine clean download name
+        $downloadName = 'fulfilled_document_requests.zip';
         $uniqueTeacherIds = $documentRequests->pluck('teacher_id')->unique();
         if ($uniqueTeacherIds->count() === 1) {
             $teacher = $documentRequests->first()->teacher;
@@ -501,15 +502,15 @@ class DocumentRequestController extends Controller
                     $teacherName = $teacher->username;
                 }
                 $teacherName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $teacherName);
-                $zipFileName = ($teacherName ?: 'teacher') . '_documents.zip';
-            } else {
-                $zipFileName = 'fulfilled_document_requests.zip';
+                if ($teacherName) {
+                    $downloadName = $teacherName . '_documents.zip';
+                }
             }
-        } else {
-            $zipFileName = 'fulfilled_document_requests.zip';
         }
 
+        $zipFileName = 'fulfilled_document_requests_' . uniqid() . '.zip';
         $zipPath = storage_path('app/public/' . $zipFileName);
+
 
         if (file_exists($zipPath)) {
             @unlink($zipPath);
@@ -554,9 +555,9 @@ class DocumentRequestController extends Controller
                 subjectLabel: 'BATCH-' . count($ids),
             );
 
-            return response()->download($zipPath, $zipFileName, [
+            return response()->download($zipPath, $downloadName, [
                 'Content-Type' => 'application/zip',
-                'Content-Disposition' => 'attachment; filename="' . $zipFileName . '"',
+                'Content-Disposition' => 'attachment; filename="' . $downloadName . '"',
             ])->deleteFileAfterSend(true);
         }
 

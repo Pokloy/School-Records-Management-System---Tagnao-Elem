@@ -162,6 +162,82 @@ function PopoverRow({ icon: Icon, label, highlight = false }) {
         </div>
     );
 }
+function MoreEventsPopover({ events, onSelect, onDismiss }) {
+    const [popoverOpen, setPopoverOpen] = React.useState(false);
+
+    return (
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+            <PopoverTrigger asChild>
+                <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }
+                    }}
+                    onMouseEnter={() => setPopoverOpen(true)}
+                    onMouseLeave={() => setPopoverOpen(false)}
+                    className="w-full text-left truncate rounded px-1 py-0.5 text-[10px] leading-none font-medium bg-muted text-muted-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+                >
+                    +{events.length - 2} more
+                </div>
+            </PopoverTrigger>
+
+            <PopoverContent
+                side="right"
+                align="start"
+                sideOffset={6}
+                className="w-auto max-w-[280px] p-3 space-y-2 max-h-[300px] overflow-y-auto"
+                onMouseEnter={() => setPopoverOpen(true)}
+                onMouseLeave={() => setPopoverOpen(false)}
+                onClick={(e) => e.stopPropagation()}
+            >
+                <p className="text-xs font-semibold text-muted-foreground mb-1">More Tasks ({events.length - 2})</p>
+                <div className="space-y-1.5">
+                    {events.slice(2).map((evt) => {
+                        const { bg, text } = getTypeStyle(evt.type);
+                        return (
+                            <div
+                                key={evt.id}
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setPopoverOpen(false);
+                                    onSelect(evt);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        setPopoverOpen(false);
+                                        onSelect(evt);
+                                    }
+                                }}
+                                className="flex items-center justify-between gap-2 p-1.5 rounded hover:bg-muted/50 cursor-pointer text-xs"
+                            >
+                                <div className="flex items-center gap-1.5 truncate">
+                                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${bg} ${text}`}>
+                                        {evt.document_code}
+                                    </span>
+                                    <span className="truncate text-foreground font-medium">{evt.document_name}</span>
+                                </div>
+                                <span className="text-[10px] text-muted-foreground shrink-0">{evt.teacher_name}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+
 
 function EventBar({ event, onSelect, onDismiss }) {
     const { bg, text } = getTypeStyle(event.type);
@@ -358,10 +434,10 @@ function buildDayButtonComponent(eventsByDate, onEventSelect, onDismissRequest) 
     return function CustomDayButton({ day, modifiers, ...props }) {
         const dateKey  = format(day.date, "yyyy-MM-dd");
         const dayEvents = eventsByDate[dateKey] ?? [];
+        const [popoverOpen, setPopoverOpen] = React.useState(false);
 
-        return (
-            <button
-                type="button"
+        const buttonContent = (
+            <div
                 data-day={day.date.toLocaleDateString()}
                 data-selected-single={
                     modifiers.selected &&
@@ -399,27 +475,80 @@ function buildDayButtonComponent(eventsByDate, onEventSelect, onDismissRequest) 
                         ))}
                         {dayEvents.length > 2 && (
                             <span
-                                role="button"
-                                tabIndex={0}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onEventSelect(dayEvents[2]);
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        onEventSelect(dayEvents[2]);
-                                    }
-                                }}
-                                className="w-full text-left truncate rounded px-1 py-0.5 text-[10px] leading-none font-medium bg-muted text-muted-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+                                className="w-full text-left truncate rounded px-1 py-0.5 text-[10px] leading-none font-medium bg-muted text-muted-foreground"
                             >
                                 +{dayEvents.length - 2} more
                             </span>
                         )}
                     </div>
                 )}
-            </button>
+            </div>
+        );
+
+        if (dayEvents.length === 0) {
+            return buttonContent;
+        }
+
+        return (
+            <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                <PopoverTrigger asChild>
+                    <div
+                        onMouseEnter={() => setPopoverOpen(true)}
+                        onMouseLeave={() => setPopoverOpen(false)}
+                        className="w-full h-full"
+                    >
+                        {buttonContent}
+                    </div>
+                </PopoverTrigger>
+
+                <PopoverContent
+                    side="right"
+                    align="start"
+                    sideOffset={6}
+                    className="w-auto max-w-[280px] p-3 space-y-2 max-h-[300px] overflow-y-auto"
+                    onMouseEnter={() => setPopoverOpen(true)}
+                    onMouseLeave={() => setPopoverOpen(false)}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <p className="text-xs font-semibold text-muted-foreground mb-1">
+                        More Tasks ({dayEvents.length})
+                    </p>
+                    <div className="space-y-1.5">
+                        {dayEvents.map((evt) => {
+                            const { bg, text } = getTypeStyle(evt.type);
+                            return (
+                                <div
+                                    key={evt.id}
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setPopoverOpen(false);
+                                        onEventSelect(evt);
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            setPopoverOpen(false);
+                                            onEventSelect(evt);
+                                        }
+                                    }}
+                                    className="flex items-center justify-between gap-2 p-1.5 rounded hover:bg-muted/50 cursor-pointer text-xs"
+                                >
+                                    <div className="flex items-center gap-1.5 truncate">
+                                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${bg} ${text}`}>
+                                            {evt.document_code}
+                                        </span>
+                                        <span className="truncate text-foreground font-medium">{evt.document_name}</span>
+                                    </div>
+                                    <span className="text-[10px] text-muted-foreground shrink-0">{evt.teacher_name}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </PopoverContent>
+            </Popover>
         );
     };
 }
